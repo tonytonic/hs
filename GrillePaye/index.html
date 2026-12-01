@@ -1891,7 +1891,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
     <div class="ast">💶 SMIC de référence <span class="amod" id="smic-mod" style="display:none">Modifié</span></div>
     <div class="card">
       <div class="fg3">
-        <div class="fld"><label class="lbl">Montant brut mensuel (€)</label><input type="number" class="inp" id="adm-smic" step="0.01" min="0" placeholder="1867.02"></div>
+        <div class="fld"><label class="lbl">Montant brut mensuel (€)</label><input type="number" class="inp" id="adm-smic" step="0.01" min="0" placeholder="1897.35"></div>
         <div class="fld"><label class="lbl">Date d’application</label><input type="text" class="inp" id="adm-smic-date" placeholder="01/01/2026"></div>
         <div class="fld"><label class="lbl">Source / Décret</label><input type="text" class="inp" id="adm-smic-src" placeholder="Décret n°…"></div>
       </div>
@@ -2232,7 +2232,7 @@ const CCN_ALL=[[18, "Industrie textile", "Industrie textile", "DC"], [1424, "Ré
 // elles viennent de ccn-data.json, lu par le chargeur en bas de page AVANT ce
 // script. Modifier ccn-data.json suffit.
 const GR_REMOTE=window.__GR_GRILLES||{};
-const SMIC_DEF=1867.02,SDATE_DEF="01/06/2026",SSRC_DEF="Arrêté du 16/05/2026 (JO) — revalorisation +2,41% (inflation)";
+const SMIC_DEF=1897.35,SDATE_DEF="01/12/2026",SSRC_DEF="Décret n° 2026-1082 du 25/11/2026 (JO 26/11/2026) — revalorisation +1,6 % (12,51 €/h)";
 const HS_DEF={CAVES160:{n:"Caves coopératives vinicoles (contingent 160 h)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:160,mh:48},ARTIS130:{n:"Entreprises artistiques et culturelles (contingent 130 h)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:130,mh:48},PAYSAGE350:{n:"Entreprises du paysage (contingent 350 h/an)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:350,mh:48},ETAMBTP200:{n:"ETAM bâtiment/TP (contingent 200 h)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:200,mh:48},CONCHY150:{n:"Conchyliculture (contingent 150 h ; 190 h 1re année d'annualisation ; 130 h si accord limitant la modulation)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:150,mh:48},AQUA150:{n:"Élevages aquacoles (contingent 150 h ; 190 h 1re année d'annualisation ; 200 h au plafond de modulation)",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:150,mh:48},
   DC:{n:"Droit commun",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:220,mh:48},
   BOULAN329:{n:"Boulangerie",s:35,t1:25,p1:8,ti:null,pi:null,t2:50,cg:329,mh:48},
@@ -2303,7 +2303,7 @@ function hsPour(c){
 
 const LS={S:"gp_smic_v1",G:"gp_grilles_v1",H:"gp_hs_v1",E:"gp_emp",J:"gp_journal",PROFS:"gp_profs",HIST:"gp_hist",POL:"gp_pol",CONF:"gp_conf_import",MANROWS:"gp_man_rows"};
 function loadState(){
-  try{const s=JSON.parse(localStorage.getItem(LS.S));if(s&&s.val){SMIC=s.val;SDATE=s.date||SDATE_DEF;SSRC=s.src||SSRC_DEF;}}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(LS.S));if(s&&s.val&&+s.val<SMIC_DEF){localStorage.removeItem(LS.S);}else if(s&&s.val){SMIC=s.val;SDATE=s.date||SDATE_DEF;SSRC=s.src||SSRC_DEF;}}catch(e){}
   HS=JSON.parse(JSON.stringify(HS_DEF));
   try{const h=JSON.parse(localStorage.getItem(LS.H));if(h)Object.keys(h).forEach(k=>{if(HS[k])Object.assign(HS[k],h[k]);});}catch(e){}
 }
@@ -5018,15 +5018,15 @@ document.getElementById('tuto-modal').addEventListener('click',function(e){
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   OPTION A — Sans code (Admin UI) :
-    Ouvrir index.html → ⚙️ Admin → ⚡ SMIC 2026 → 💾 Enregistrer
+    Ouvrir index.html → ⚙️ Admin → ⚡ SMIC → 💾 Enregistrer
     (stocké en localStorage, ne modifie pas le fichier)
 
   OPTION B — Dans le fichier source :
     Chercher dans le [script tag] :
-      const SMIC_DEF=XXXX.XX,SDATE_DEF="01/06/2026",SSRC_DEF="Arrêté du 16/05/2026 (JO) — revalorisation +2,41% (inflation)"
+      const SMIC_DEF=XXXX.XX,SDATE_DEF="JJ/MM/AAAA",SSRC_DEF="Décret n° AAAA-XXXX du JJ/MM/AAAA"
 
-    Exemple pour SMIC 2027 :
-      const SMIC_DEF=1867.02,SDATE_DEF="01/06/2026",SSRC_DEF="Arrêté du 16/05/2026 (JO) — revalorisation +2,41% (inflation)"
+    Valeur au 01/12/2026 :
+      const SMIC_DEF=1897.35,SDATE_DEF="01/12/2026",SSRC_DEF="Décret n° 2026-1082 du 25/11/2026 (JO 26/11/2026) — revalorisation +1,6 % (12,51 €/h)"
 
   OPTION C — Dans ccn-data.json (recommandé) :
     Modifier en haut du JSON :
