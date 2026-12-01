@@ -460,7 +460,7 @@ const GLOSSAIRE = {
     simple: "SMIC",
     expert: "salaire minimum",
     def: "Salaire minimum légal en France : le SMIC. Réévalué chaque année.",
-    exemple: "SMIC 2026 = 12,31€/h brut (1867,02€/mois)"
+    exemple: "SMIC au 1er décembre 2026 = 12,51€/h brut (1897,35€/mois)"
   },
   
   "SMIC": {

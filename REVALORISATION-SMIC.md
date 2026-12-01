@@ -1,6 +1,6 @@
 # Revalorisation du SMIC — pense-bête
 
-Relevé fait le 23/09/2026 sur la branche `Android-cloudfare-production`, SMIC en vigueur : **1 867,02 € brut/mois — 12,31 €/h** (01/06/2026).
+Relevé fait le 23/09/2026 sur la branche `Android-cloudfare-production`, mis à jour le 01/12/2026. SMIC en vigueur : **1 897,35 € brut/mois — 12,51 €/h** (01/12/2026, décret n° 2026-1082 du 25/11/2026). Les extraits de code ci-dessous montrent l'état d'avant (12,31 € / 1 867,02 €) : c'est ce qu'il faut chercher à la prochaine revalorisation, mais avec les valeurs du 01/12/2026.
 Les numéros de ligne bougent avec les mises à jour : sur GitHub, ouvre le fichier et cherche la valeur (loupe ou « Rechercher dans la page »).
 
 ## Quand ?
@@ -9,17 +9,17 @@ Le tableau de bord affiche **« 📈 Le SMIC vient d'augmenter »** dès qu'un t
 
 ## 1. Calculer les nouvelles valeurs
 
-| Valeur | Calcul | Aujourd'hui |
+| Valeur | Calcul | Au 01/12/2026 |
 |---|---|---|
-| SMIC horaire brut | dans le texte officiel | 12,31 € |
-| SMIC mensuel brut | horaire × 35 × 52 ÷ 12 (soit × 151,666…, arrondi au centime) — **pas** × 151,67 (ça donnerait 1 867,06 €) | 1 867,02 € |
-| SMIC annuel brut | mensuel × 12 | 22 404,24 € |
-| SMIC mensuel net | publié par service-public.fr / info.gouv.fr | 1 477,93 € |
-| SMIC horaire net | publié par service-public.fr / info.gouv.fr (ne pas recalculer) | 9,75 € |
-| Plafond IJSS mensuel | 1,4 × SMIC mensuel | 2 613,83 € (≈ 2 614 €) |
-| IJSS maxi par jour | plafond mensuel × 3 ÷ 91,25 × 50 % | 42,97 € |
+| SMIC horaire brut | dans le texte officiel | 12,51 € |
+| SMIC mensuel brut | horaire × 35 × 52 ÷ 12 (soit × 151,666…, arrondi au centime) — **pas** × 151,67 (ça donnerait 1 897,39 €) | 1 897,35 € |
+| SMIC annuel brut | mensuel × 12 | 22 768,20 € |
+| SMIC mensuel net | publié par service-public.fr / info.gouv.fr | ≈ 1 501,94 € (≈ 1 502 € annoncé) |
+| SMIC horaire net | publié par service-public.fr / info.gouv.fr (ne pas recalculer) | ≈ 9,90 € |
+| Plafond IJSS mensuel | 1,4 × SMIC mensuel | 2 613,83 € jusqu'aux arrêts du 31/12/2026, puis 2 656,29 € |
+| IJSS maxi par jour | plafond mensuel × 3 ÷ 91,25 × 50 % | 42,97 €, puis 43,67 € pour les arrêts à partir du 01/01/2027 |
 
-Attention pour les IJSS : le nouveau plafond ne vaut que pour les arrêts qui commencent **après** la date d'effet. Garde l'ancien dans une entrée « _sem1 » comme aujourd'hui (`ijss_max_sem1` dans `outils/articles-loi.js`).
+Attention pour les IJSS : le plafond suit le SMIC du dernier jour du mois qui précède l'arrêt. Avec le SMIC du 01/12/2026, le nouveau plafond vaut pour les arrêts qui commencent à partir du **01/01/2027** : `ijss_max` et `ijss_plafond_mens` restent donc aux valeurs de juillet en décembre. Garde l'ancien dans une entrée « _sem1 » comme aujourd'hui (`ijss_max_sem1` dans `outils/articles-loi.js`).
 
 ## 2. Dans l'ordre
 
@@ -174,10 +174,12 @@ Attention pour les IJSS : le nouveau plafond ne vaut que pour les arrêts qui co
 ## Le nom du texte officiel
 
 Recopie-le exactement, il est affiché aux utilisateurs dans GrillePaye (panneau Admin et mention SMIC) :
-- **SMIC actuel** : *Arrêté du 22 mai 2026 relatif au relèvement du salaire minimum de croissance* (JO du 24/05/2026), en vigueur au 01/06/2026.
-- ⚠️ Au 23/09/2026, GrillePaye écrit encore « Arrêté du **16/05/2026** » (dans `SSRC_DEF` de `GrillePaye/index.html` et `_smic_src` de `ccn-data.json`) : c'est une erreur de date, à corriger au plus tard à la prochaine revalorisation.
+- **SMIC actuel** : *Décret n° 2026-1082 du 25 novembre 2026 portant relèvement du salaire minimum de croissance* (JO du 26/11/2026), en vigueur au 01/12/2026. Mayotte : 9,71 €/h.
+- SMIC précédent : *Arrêté du 22 mai 2026 relatif au relèvement du salaire minimum de croissance* (JO du 24/05/2026), en vigueur au 01/06/2026.
+- L'erreur de date « Arrêté du 16/05/2026 » de GrillePaye a disparu le 01/12/2026 (remplacée par le décret 2026-1082).
 - Le tableau de bord reconnaît le prochain texte tout seul, qu'il s'intitule « portant relèvement » ou « relatif au relèvement du salaire minimum de croissance ».
-- Le **minimum garanti** (4,35 € au 01/06/2026) est revalorisé en même temps que le SMIC : il n'est écrit nulle part dans l'appli aujourd'hui, rien à faire.
+- Le **minimum garanti** (4,39 € au 01/12/2026, 4,35 € avant) est revalorisé en même temps que le SMIC : il n'apparaît que dans une note du registre (`avantage_repas`).
+- GrillePaye ignore désormais un SMIC enregistré dans le panneau Admin s'il est plus bas que `SMIC_DEF` (valeur périmée).
 
 ## À ne pas toucher
 
