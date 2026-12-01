@@ -262,7 +262,7 @@ select.ip{-webkit-appearance:none;appearance:none;overflow:hidden;white-space:no
     <div class="feat"><div class="ic">🏥</div><div class="tx"><b>IJSS Sécu</b>50 % du salaire journalier de base, plafonnées. Versées à partir du 4e jour.</div></div>
     <div class="feat"><div class="ic">🏢</div><div class="tx"><b>Maintien employeur</b>Dès 1 an d'ancienneté (légal) : 90 % du 1er au 30e jour, 66 % du 31e au 60e jour. Souvent plus favorable en convention.</div></div>
     <div class="feat"><div class="ic">📅</div><div class="tx"><b>Simulation</b>Le tableau montre semaine par semaine ce que tu perçois réellement.</div></div>
-    <div class="legal">Plafond IJSS (arrêts ≥ 1er juillet 2026) : 42,97 €/j. Plafond du salaire pris en compte : 1,4 × SMIC (≈ 2 614 €/mois). Le plafond suit le SMIC avec un décalage : pour les arrêts de janvier à juin 2026, l'IJSS max était de 41,95 €/j (plafond salaire 2 552 €). ⚠️ Ce simulateur applique le plafond de juillet (2 614 €) ; pour un arrêt ayant débuté avant le 1ᵉʳ juillet 2026 avec un salaire entre 2 552 € et 2 614 €, le plafond réel est légèrement inférieur. Conditions CPAM : avoir travaillé 150 h les 3 derniers mois ou cotisé 6 mois. Durée max : 360 jours sur 3 ans.</div>
+    <div class="legal">Plafond IJSS (arrêts du 1er juillet au 31 décembre 2026) : 42,97 €/j. Plafond du salaire pris en compte : 1,4 × SMIC (≈ 2 614 €/mois). Le SMIC a augmenté le 1er décembre 2026 (1 897,35 €) : pour les arrêts qui commencent à partir du 1er janvier 2027, le plafond passera à ≈ 43,67 €/j (salaire plafonné ≈ 2 656 €/mois). Le plafond suit le SMIC avec un décalage : pour les arrêts de janvier à juin 2026, l'IJSS max était de 41,95 €/j (plafond salaire 2 552 €). ⚠️ Ce simulateur applique le plafond de juillet (2 614 €) ; pour un arrêt ayant débuté avant le 1ᵉʳ juillet 2026 avec un salaire entre 2 552 € et 2 614 €, le plafond réel est légèrement inférieur. Conditions CPAM : avoir travaillé 150 h les 3 derniers mois ou cotisé 6 mois. Durée max : 360 jours sur 3 ans.</div>
     <button class="btn btn-blue" style="margin-top:14px;" data-close="help">Compris</button>
   </div></div>
 </div>
@@ -454,7 +454,7 @@ function shConfirm(msg, cb){
 
   // IJSS params — tirés du référentiel commun articles-loi.js (SH)
   // Fallback en dur si le fichier central n'est pas chargé (sécurité)
-  var SMIC_MENS   = (window.SH && SH.val('smic_mensuel'))      || 1867.02;
+  var SMIC_MENS   = (window.SH && SH.val('smic_mensuel'))      || 1897.35;
   var PLAFOND_SMIC= (window.SH && SH.val('ijss_plafond_smic')) || 1.4;
   var IJSS_MAX    = (window.SH && SH.val('ijss_max'))          || 42.97;
   var IJSS_TAUX   = (window.SH && SH.val('ijss_taux'))         || 0.50;

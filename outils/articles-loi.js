@@ -12,7 +12,7 @@
       (chemin relatif : les modules sont dans outils/module-xxx/, ce fichier
        est dans outils/, donc "../articles-loi.js")
    2. Dans le code du module, utiliser les helpers :
-        SH.val('smic_h')           → 12.31
+        SH.val('smic_h')           → 12.51
         SH.eur('pmss')             → "4 005 €"
         SH.art('L1234-1')          → "Art. L1234-1 CT"
         SH.texte('L1234-1')        → texte explicatif complet
@@ -115,11 +115,11 @@
   var VALEURS = {
 
     /* ----- SMIC (revalorisé au 1er janvier + ajustement inflation en cours d'année) ----- */
-    smic_h:        { v: 12.31,    u: '€/h',    maj: '2026-06-01', src: 'Arrêté 22/05/2026 (JO 24/05/2026) — 2e revalorisation 2026 (+2,41 %, automatique, seuil +2 % franchi le 13/05/2026), après celle du 1er janvier. Confirmé en vigueur : aucune 3e revalorisation à ce jour ; prochaine au 1er janvier 2027 sauf nouveau dépassement du seuil +2 % (art. L3231-5)' },
-    smic_h_net:    { v: 9.75,     u: '€/h net',maj: '2026-06-01', src: '≈ SMIC net mensuel 1 477,93 € ÷ 151,67 h — info.gouv.fr' },
-    smic_mensuel:  { v: 1867.02,  u: '€/mois', maj: '2026-06-01', src: 'JO arrêté 22/05/2026 — base 151,67 h × 12,31 €' },
-    smic_mensuel_net:{ v: 1477.93, u: '€/mois net', maj: '2026-06-01', src: 'SMIC net mensuel — info.gouv.fr (1er juin 2026)' },
-    smic_annuel:   { v: 22404.24, u: '€/an',   maj: '2026-06-01', src: '12 × SMIC mensuel' },
+    smic_h:        { v: 12.51,    u: '€/h',    maj: '2026-12-01', src: 'Décret n° 2026-1082 du 25/11/2026 (JO 26/11/2026) — 3e revalorisation 2026 (+1,6 %, dont coup de pouce), après celles du 1er janvier (12,02 €) et du 1er juin (12,31 €). Mayotte : 9,71 €/h. Prochaine au 1er janvier 2027 sauf nouveau dépassement du seuil +2 % (art. L3231-5)' },
+    smic_h_net:    { v: 9.90,     u: '€/h net',maj: '2026-12-01', src: '≈ SMIC net mensuel 1 501,94 € ÷ 151,67 h (≈ 1 502 € net annoncé le 09/11/2026)' },
+    smic_mensuel:  { v: 1897.35,  u: '€/mois', maj: '2026-12-01', src: 'Décret n° 2026-1082 du 25/11/2026 (notice) — 12,51 € × 35 h × 52 ÷ 12' },
+    smic_mensuel_net:{ v: 1501.94, u: '€/mois net', maj: '2026-12-01', src: 'SMIC net mensuel estimé (≈ 1 502 € annoncé par le Gouvernement le 09/11/2026 ; même rapport net/brut qu\'au 1er juin 2026)' },
+    smic_annuel:   { v: 22768.20, u: '€/an',   maj: '2026-12-01', src: '12 × SMIC mensuel' },
 
     /* ----- Plafonds Sécurité sociale (arrêté du 22 décembre 2025) ----- */
     pmss:          { v: 4005,     u: '€/mois', maj: '2026-01-01', src: 'Arrêté 22/12/2025' },
@@ -130,9 +130,9 @@
     /* ----- IJSS maladie (plafond suit le SMIC avec 1 mois de décalage) ----- */
     ijss_taux:        { v: 0.50,   u: '',        maj: '—',          src: '50 % du SJB' },
     ijss_plafond_smic:{ v: 1.4,    u: '× SMIC',  maj: '2025-04-01', src: 'décret 2025-160 (était 1,8)' },
-    ijss_max:         { v: 42.97,  u: '€/jour',  maj: '2026-07-01', src: '1,4 × SMIC 1867,02 — arrêts ≥ 1er juillet 2026' },
+    ijss_max:         { v: 42.97,  u: '€/jour',  maj: '2026-07-01', src: '1,4 × SMIC 1867,02 — arrêts du 1er juillet au 31 décembre 2026 (le plafond suit le SMIC du dernier jour du mois précédant l\'arrêt). Arrêts à partir du 1er janvier 2027 : ≈ 43,67 €/j (1,4 × 1 897,35 €) — à basculer au 01/01/2027' },
     ijss_max_sem1:    { v: 41.95,  u: '€/jour',  maj: '2026-02-01', src: 'plafond janv.-juin 2026 (SMIC 1823,03)' },
-    ijss_plafond_mens:{ v: 2613.83,u: '€/mois',  maj: '2026-07-01', src: '1,4 × SMIC mensuel' },
+    ijss_plafond_mens:{ v: 2613.83,u: '€/mois',  maj: '2026-07-01', src: '1,4 × SMIC mensuel 1 867,02 — arrêts jusqu\'au 31/12/2026 ; 2 656,29 € pour les arrêts à partir du 01/01/2027 (SMIC 1 897,35 €)' },
     ijss_carence:     { v: 3,      u: 'jours',   maj: '—',          src: 'carence Sécu maladie ordinaire' },
     ijss_carence_emp: { v: 7,      u: 'jours',   maj: '—',          src: 'carence employeur légale (Art. D1226-3) — la CCN peut réduire' },
     ijss_max_paternite:{ v: 104.02, u: '€/jour',  maj: '2026-01-01', src: 'PMSS 4005 € × 100 % ÷ 28 × 0,7287 — Légisocial 2026' },
@@ -169,7 +169,7 @@
     saisie_solde_insaisissable:{ v: 651.69, u: '€', maj: '2026-04-01', src: 'Décret n°2026-220 du 30/03/2026 — RSA socle 1 pers.' },
 
     /* ----- Avantages en nature ----- */
-    avantage_repas:   { v: 5.50,   u: '€',       maj: '2026-01-01', src: 'forfait URSSAF avantage nature repas 2026 (était 5,45 € en 2025) — distinct du MG 4,35 € utilisé en HCR' },
+    avantage_repas:   { v: 5.50,   u: '€',       maj: '2026-01-01', src: 'forfait URSSAF avantage nature repas 2026 (était 5,45 € en 2025) — distinct du MG utilisé en HCR (4,39 € depuis le 01/12/2026 — décret 2026-1082)' },
 
     /* ----- Épargne salariale (PASS-indexé) ----- */
     pee_abondement_max:{ v: 3844.8,u: '€/an',    maj: '2026-01-01', src: '8 % PASS — PEE' },
@@ -600,7 +600,7 @@
      ────────────────────────────────────────────────────────────────────── */
 
   function _fmtEur(n) {
-    // 4005 -> "4 005 €" ; 12.31 -> "12,31 €"
+    // 4005 -> "4 005 €" ; 12.51 -> "12,51 €"
     var s = (Math.round(n * 100) / 100).toString().replace('.', ',');
     // séparateur de milliers (espace insécable fine)
     var parts = s.split(',');
@@ -618,12 +618,12 @@
   }
 
   var SH = {
-    /* Valeur brute (nombre) : SH.val('smic_h') -> 12.31 */
+    /* Valeur brute (nombre) : SH.val('smic_h') -> 12.51 */
     val: function (k) {
       var e = VALEURS[k];
       return e ? e.v : null;
     },
-    /* Valeur formatée avec son unité : SH.show('smic_h') -> "12,31 €/h" */
+    /* Valeur formatée avec son unité : SH.show('smic_h') -> "12,51 €/h" */
     show: function (k) {
       var e = VALEURS[k];
       if (!e) return '?';
@@ -712,7 +712,7 @@
        <span data-art="L1234-1"></span>      → "Art. L1234-1 CT"
        <span data-loi="L1234-1"></span>      → texte explicatif complet
        <span data-titre="L1234-1"></span>    → titre court de l'article
-       <span data-val="smic_h"></span>       → valeur formatée avec unité (12,31 €/h)
+       <span data-val="smic_h"></span>       → valeur formatée avec unité (12,51 €/h)
        <span data-eur="pmss"></span>         → valeur en euros (4 005 €)
        <span data-maj="ijss_max"></span>     → date d'effet (1er juillet 2026)
      Ainsi, pour changer un chiffre ou un texte, on ne touche QUE ce fichier.

@@ -291,9 +291,9 @@ function shConfirm(msg, cb){
   window.resetState = function resetState(){ shConfirm('Tout remettre a zero ?', function(){localStorage.removeItem(LS.STATE);localStorage.removeItem(LS.WELCOME);document.querySelectorAll('input,select,textarea').forEach(function(el){if(el.type==='checkbox'||el.type==='radio'){el.checked=false;}else{el.value='';}});setTimeout(function(){location.reload();},50);}); }
 
 // Barème URSSAF 2026
-// SMIC horaire brut (juin 2026) : 12,31 € → mensuel 35h = 1 867,02 €
-var SMIC_H = (window.SH && SH.val('smic_h')) || 12.31;
-var SMIC_M = (window.SH && SH.val('smic_mensuel')) || 1867.02;
+// SMIC horaire brut (1er décembre 2026) : 12,51 € → mensuel 35h = 1 897,35 €
+var SMIC_H = (window.SH && SH.val('smic_h')) || 12.51;
+var SMIC_M = (window.SH && SH.val('smic_mensuel')) || 1897.35;
 
 var state = get(LS.STATE, {tab:'', vals:{}});
 
