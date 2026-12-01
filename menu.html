@@ -1270,14 +1270,14 @@ try{var _eco=sessionStorage.getItem('ecoBack')==='1';sessionStorage.removeItem('
 
     <!-- GP -->
     <h4 style="color:#4FB3C2;font-size:12px;margin:0 0 5px;">Module GrillePaye (Lumina) — Simulation des Grilles Salariales CCN</h4>
-    <p style="font-size:12px;color:#333;line-height:1.6;margin:0 0 6px;">GrillePaye, rebaptisé <b>Lumina</b>, permet à tout salarié de <b>positionner son salaire dans la grille de sa convention collective</b>. La base de données intègre les grilles réelles de plus de <b>200 conventions collectives</b>. Le SMIC 2026 (1 867,02 € depuis le 01/06/2026 — Arrêté du 22/05/2026) est intégré comme plancher légal.</p>
+    <p style="font-size:12px;color:#333;line-height:1.6;margin:0 0 6px;">GrillePaye, rebaptisé <b>Lumina</b>, permet à tout salarié de <b>positionner son salaire dans la grille de sa convention collective</b>. La base de données intègre les grilles réelles de plus de <b>200 conventions collectives</b>. Le SMIC (1 897,35 € depuis le 01/12/2026 — Décret n° 2026-1082 du 25/11/2026) est intégré comme plancher légal.</p>
     <div style="border:1px solid #e0e8f0;border-radius:8px;overflow:hidden;margin-bottom:12px;font-size:11px;">
       <div style="display:grid;grid-template-columns:1fr 2fr;background:#0f1f3d;padding:6px 10px;font-weight:700;color:#fff;font-size:10px;"><div>Fonctionnalité</div><div>Description</div></div>
       <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;border-bottom:1px solid #eee;background:#f8f9fa;"><div style="font-weight:600;">Positionnement grille</div><div style="color:#444;">Saisie coefficient/niveau → affichage du minimum conventionnel applicable</div></div>
       <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;border-bottom:1px solid #eee;"><div style="font-weight:600;">200+ CCN réelles</div><div style="color:#444;">Grilles détaillées : agricole, BTP, transport, banque, HCR, industrie, services, santé, commerce, etc.</div></div>
-      <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;border-bottom:1px solid #eee;background:#f8f9fa;"><div style="font-weight:600;">SMIC dynamique</div><div style="color:#444;">Plancher SMIC 2026 (1 867,02 €) intégré · grilles en % SMIC recalculées auto</div></div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;border-bottom:1px solid #eee;background:#f8f9fa;"><div style="font-weight:600;">SMIC dynamique</div><div style="color:#444;">Plancher SMIC (1 897,35 € au 01/12/2026) intégré · grilles en % SMIC recalculées auto</div></div>
       <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;border-bottom:1px solid #eee;"><div style="font-weight:600;">Comparaison salariale</div><div style="color:#444;">Directive EU 2023/970 · positionnement vs. médiane de la catégorie</div></div>
-      <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;background:#f8f9fa;"><div style="font-weight:600;">Sources</div><div style="color:#444;">Légifrance, BOCC, avenants de branche — données arrêtées à juin 2026</div></div>
+      <div style="display:grid;grid-template-columns:1fr 2fr;padding:6px 10px;background:#f8f9fa;"><div style="font-weight:600;">Sources</div><div style="color:#444;">Légifrance, BOCC, avenants de branche — données suivies chaque semaine</div></div>
     </div>
 
     <hr style="border:0;border-top:2px solid #eee;margin:0 0 12px;">
@@ -4743,9 +4743,9 @@ function hasConsent(){
     try{
       var seen = localStorage.getItem('NV_SEEN');
       // Dernière version publiée dans nouveautes.html : à changer en même temps
-      // que la ligne NV_SEEN tout en bas de nouveautes.html (01/10/2026 ; v10.11 le 02/10/2026 ; v10.12 le 04/10/2026 ; v10.13 et v10.14 le 27/10/2026 ; v10.15 et v10.16 le 01/11/2026 ; v10.17 et v10.18 le 02/11/2026 ; v10.19 le 03/11/2026 ; v10.20 le 06/11/2026 ; v10.21 le 08/11/2026 ; v10.22 le 09/11/2026 ; v10.23 le 10/11/2026 ; v10.24 et v10.25 le 11/11/2026 ; v10.26 le 17/11/2026 ; v10.27 le 19/11/2026 ; v10.28 le 24/11/2026 ; v10.29 le 26/11/2026).
+      // que la ligne NV_SEEN tout en bas de nouveautes.html (01/10/2026 ; v10.11 le 02/10/2026 ; v10.12 le 04/10/2026 ; v10.13 et v10.14 le 27/10/2026 ; v10.15 et v10.16 le 01/11/2026 ; v10.17 et v10.18 le 02/11/2026 ; v10.19 le 03/11/2026 ; v10.20 le 06/11/2026 ; v10.21 le 08/11/2026 ; v10.22 le 09/11/2026 ; v10.23 le 10/11/2026 ; v10.24 et v10.25 le 11/11/2026 ; v10.26 le 17/11/2026 ; v10.27 le 19/11/2026 ; v10.28 le 24/11/2026 ; v10.29 le 26/11/2026 ; v10.30 le 01/12/2026).
       // Avant, le badge ne s'affichait qu'une seule fois dans la vie de l'appli.
-      var NV_DERNIERE = 'v10.29';
+      var NV_DERNIERE = 'v10.30';
       var badge = document.getElementById('badgeNew');
       if(badge && seen !== NV_DERNIERE){ badge.style.display='inline'; }
     }catch(e){}

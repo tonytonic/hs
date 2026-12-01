@@ -10,23 +10,23 @@ Les outils qui lisent `SH.val(...)` suivent tout seuls : il suffit de changer `v
 
 | Clé | Valeur actuelle | Mise à jour | Source actuelle |
 |---|---|---|---|
-| `smic_h` | 12.31 €/h | 2026-06-01 | Arrêté 22/05/2026 (JO 24/05/2026) — 2e revalorisation 2026 (+2,41 %, automatique, seuil +2 % franchi le 13/05/ |
-| `smic_h_net` | 9.75 €/h net | 2026-06-01 | ≈ SMIC net mensuel 1 477,93 € ÷ 151,67 h — info.gouv.fr |
-| `smic_mensuel` | 1867.02 €/mois | 2026-06-01 | JO arrêté 22/05/2026 — base 151,67 h × 12,31 € |
-| `smic_mensuel_net` | 1477.93 €/mois net | 2026-06-01 | SMIC net mensuel — info.gouv.fr (1er juin 2026) |
-| `smic_annuel` | 22404.24 €/an | 2026-06-01 | 12 × SMIC mensuel |
+| `smic_h` | 12.51 €/h | 2026-12-01 | Décret n° 2026-1082 du 25/11/2026 — 3e revalorisation 2026 (+1,6 %). Pas forcément de nouvelle hausse au 01/01/2027 : vérifier |
+| `smic_h_net` | 9.90 €/h net | 2026-12-01 | ≈ 1 501,94 € ÷ 151,67 h (estimation, ≈ 1 502 € annoncé) |
+| `smic_mensuel` | 1897.35 €/mois | 2026-12-01 | Décret n° 2026-1082 (notice) |
+| `smic_mensuel_net` | 1501.94 €/mois net | 2026-12-01 | Estimation (≈ 1 502 € annoncé le 09/11/2026) — remplacer par le chiffre officiel s'il est publié |
+| `smic_annuel` | 22768.20 €/an | 2026-12-01 | 12 × SMIC mensuel |
 | `pmss` | 4005 €/mois | 2026-01-01 | Arrêté 22/12/2025 |
 | `pass` | 48060 €/an | 2026-01-01 | 12 × PMSS |
 | `pss_journalier` | 222 €/jour | 2026-01-01 | PMSS / ~18 (plafond journalier) |
 | `pss_horaire` | 30 €/h | 2026-01-01 | plafond horaire SS |
-| `ijss_max` | 42.97 €/jour | 2026-07-01 | 1,4 × SMIC 1867,02 — arrêts ≥ 1er juillet 2026 |
-| `ijss_plafond_mens` | 2613.83 €/mois | 2026-07-01 | 1,4 × SMIC mensuel |
+| `ijss_max` | 42.97 €/jour | 2026-07-01 | **À passer à 43.67 au 01/01/2027** (1,4 × 1 897,35 × 3 ÷ 91,25 × 50 %) ; garder 42.97 dans une entrée `ijss_max_sem2` pour les arrêts commencés en 2026 |
+| `ijss_plafond_mens` | 2613.83 €/mois | 2026-07-01 | **À passer à 2656.29 au 01/01/2027** (1,4 × 1 897,35) |
 | `ijss_max_paternite` | 104.02 €/jour | 2026-01-01 | PMSS 4005 € × 100 % ÷ 28 × 0,7287 — Légisocial 2026 |
 | `fmd_plafond_seul` | 600 €/an | 2025-01-01 | Forfait mobilités durables seul, secteur privé — Art. D3261-15-2 code du travail. La limite temporaire de 700  |
 | `fmd_plafond_cumul` | 900 €/an | 2025-01-01 | Cumul FMD + prise en charge transports en commun — 900 € (contre 800 € auparavant), confirmé urssaf.fr |
 | `tr_exo_max` | 7.32 €/titre | 2026-01-01 | LFSS 2026 art. L131-4 — plafond exonération URSSAF |
 | `saisie_majoration_charge` | 145.00 €/mois | 2026-01-01 | Décret n°2025-1299 du 24/12/2025 — art. R3252-3 CT (1 740 €/an ÷ 12) |
-| `avantage_repas` | 5.50 € | 2026-01-01 | forfait URSSAF avantage nature repas 2026 (était 5,45 € en 2025) — distinct du MG 4,35 € utilisé en HCR |
+| `avantage_repas` | 5.50 € | 2026-01-01 | forfait URSSAF avantage nature repas 2026 (était 5,45 € en 2025) — distinct du MG utilisé en HCR (4,39 € depuis le 01/12/2026) |
 | `pee_abondement_max` | 3844.8 €/an | 2026-01-01 | 8 % PASS — PEE |
 | `perco_abondement_max` | 7689.6 €/an | 2026-01-01 | 16 % PASS — PERCO/PER collectif |
 | `ajpa_jour` | 66.64 €/jour | 2026-01-01 | pour-les-personnes-agees.gouv.fr — tarif journalier 2026 |
