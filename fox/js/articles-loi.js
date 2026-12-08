@@ -813,7 +813,7 @@ const ARTICLES_LOI = [
   {
     art: "Art. L3171-4", titre: "Preuve des heures supplémentaires",
     def: "En cas de litige relatif à l'existence ou au nombre des heures de travail accomplies, l'employeur fournit au juge les éléments de nature à justifier les horaires effectivement réalisés par le salarié. Le juge forme sa conviction en tenant compte de l'ensemble des éléments produits.",
-    ex: "Si un salarié produit des agendas, des mails tardifs, des témoignages attestant d'heures non payées, l'employeur doit fournir ses propres preuves. En cas de doute, le juge tranche en faveur du salarié.",
+    ex: "Si un salarié produit des agendas, des mails tardifs, des témoignages attestant d'heures non payées, l'employeur doit fournir ses propres preuves. Un calendrier indiquant 40 à 50 h par semaine, ou un horaire moyen par jour, suffit si l'employeur ne produit aucun relevé (Cass. soc. 25/11/2026, n° 24-22.690). En cas de doute, le juge tranche en faveur du salarié.",
     mots: ["preuve heures supplémentaires", "litige", "juge", "éléments de preuve", "doute"]
   },
   {
