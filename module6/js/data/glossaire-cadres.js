@@ -64,7 +64,7 @@ const M6_GLOSSAIRE = [
   {
     terme: 'Nullité du forfait',
     art: 'Cass. Soc. 29 juin 2011 + art. L3121-65',
-    def: 'La convention de forfait jours peut être frappée de nullité si : l\'accord collectif autorisant le forfait ne garantit pas le respect des durées maximales de repos et de travail, ou si l\'employeur n\'organise pas l\'entretien annuel obligatoire. En cas de nullité, le salarié bénéficie du régime des heures supplémentaires classiques.',
+    def: 'La convention de forfait jours peut être frappée de nullité si : l\'accord collectif autorisant le forfait ne garantit pas le respect des durées maximales de repos et de travail, ou si l\'employeur n\'organise pas l\'entretien annuel obligatoire. En cas de nullité, le salarié bénéficie du régime des heures supplémentaires classiques. L\'employeur ne peut pas réclamer la part de salaire liée au forfait si le contrat ne prévoit pas de majoration spécifique (Cass. soc. 18/11/2026, n° 25-15.780).',
     exemple: 'Arrêt Cass. Soc. 2011 : forfait nul → toutes les heures au-delà de 35h = HS majorées rétroactivement.',
     tags: ['nullité', 'forfait', 'jurisprudence', 'Cass.Soc.']
   },
