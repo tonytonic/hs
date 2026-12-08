@@ -322,7 +322,7 @@ const DTE_SCENARIOS = [
 "message": "Votre situation est pleinement conforme au Code du travail. Toutes les limites légales sont respectées.",
 "conseils": [
 "Continuez à tracer vos heures avec précision",
-"Conservez vos relevés au moins 3 ans",
+"Conservez vos relevés au moins 3 ans : même un calendrier d'heures moyennes compte devant le juge (Cass. soc. 25/11/2026, n° 24-22.690)",
 "Informez-vous des évolutions conventionnelles"
 ],
 "refs": [
