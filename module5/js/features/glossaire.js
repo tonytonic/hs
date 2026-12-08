@@ -128,7 +128,7 @@ const GLOSSAIRE = [
   {
     terme: 'Requalification en temps plein',
     art: 'Art. L3123-9 + jurisprudence',
-    def: "Si tes heures complémentaires t'amènent à atteindre ou dépasser 35h/sem (ou la durée conventionnelle), si ton contrat n'est pas écrit ou ne mentionne pas la durée du travail et, hors exceptions, sa répartition (présomption de temps complet que l'employeur doit renverser), ou si tes horaires varient sans prévenance permettant de connaître ton rythme, ton contrat peut être requalifié en CDI temps plein par le juge — avec rappel de salaire sur 3 ans.",
+    def: "Si tes heures complémentaires t'amènent à atteindre ou dépasser 35h/sem (ou la durée conventionnelle), si ton contrat n'est pas écrit ou ne mentionne pas la durée du travail et, hors exceptions, sa répartition (présomption de temps complet que l'employeur doit renverser), ou si tes horaires varient sans prévenance permettant de connaître ton rythme, ton contrat peut être requalifié en CDI temps plein par le juge — avec rappel de salaire sur 3 ans. Une seule fois à la durée légale suffit : le temps plein vaut à partir de cette date, même si un avenant régularise ensuite le contrat (Cass. soc. 18/11/2026, n° 25-11.488).",
     exemple: "Tu travailles 34h sur un contrat 25h de manière systématique pendant plusieurs mois → le Conseil de prud'hommes peut requalifier ton contrat.",
     tags: ['requalification','35h','temps plein','prud\'hommes']
   },
