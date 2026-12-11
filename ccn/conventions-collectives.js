@@ -759,7 +759,7 @@ const CCN_ALIASES = [
   {i:1031,b:null,n:"Fédération nationale des associations familiales rurales (FNAFR)",s:"Associations familiales rurales",g:"DC",fj:false},
   {i:1147,b:3168,n:"Personnel des cabinets médicaux",s:"Cabinets médicaux",g:"DC",fj:false},
   {i:1182,b:3183,n:"Personnels des ports de plaisance",s:"Ports de plaisance",g:"DC",fj:false},
-  {i:1285,b:null,n:"Entreprises artistiques et culturelles (SYNDEAC)",s:"Entreprises artistiques culturelles",g:"DC",fj:false,x:{contingent:130, src:'art. VI.9 : 130 h ; majorations calculées à l\'année (art. VI.12 : 25 % pour les 80 premières HS de l\'année, 50 % ensuite), non modélisé'}},
+  {i:1285,b:null,n:"Entreprises artistiques et culturelles (SYNDEAC)",s:"Entreprises artistiques culturelles",g:"DC",fj:true,x:{contingent:130, src:'art. VI.9 : 130 h ; majorations calculées à l\'année (art. VI.12 : 25 % pour les 80 premières HS de l\'année, 50 % ensuite), non modélisé. Forfait jours : art. VI.16 (accord du 22/07/2026, non étendu) : 218 j max, 235 j avec renonciation (+10 % min), salaire minimal spécifique au-delà de 204 j'}},  // MAJ 11/12/2026 : fj true (accord forfait jours du 22/07/2026)
   {i:1311,b:3227,n:"Restauration ferroviaire",s:"Restauration ferroviaire",g:"DC",fj:false},
   {i:1316,b:3151,n:"Organismes de tourisme social et familial",s:"Tourisme social familial",g:"DC",fj:false},
   {i:1396,b:3127,n:"Industries de produits alimentaires élaborés",s:"Produits alimentaires élaborés",g:"DC",fj:false},
