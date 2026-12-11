@@ -594,6 +594,10 @@ document.addEventListener("DOMContentLoaded", function(){
       <span style="font-size:13px;font-weight:600">Reliquat reporté</span>
       <b id="carryOver" style="font-size:16px;color:var(--accent)">0.00</b>
     </div>
+    <div id="surplusBox" style="display:none;margin-top:8px;padding:10px 14px;background:rgba(230,126,34,.12);border-radius:12px;border:1px solid rgba(230,126,34,.4);font-size:12.5px;line-height:1.45">
+      <b style="color:#e67e22">⚠️ Payé au-delà de tes heures : <span id="surplusVal"></span></b><br>
+      Cette période, il a été payé plus d'heures qu'il n'en restait à payer. Vérifie que toutes tes heures sont saisies, et que tu as noté des heures réelles (pas des heures majorées : 8 h à +25 % = 8 h, pas 10 h).
+    </div>
   </div>
 
   <div class="card">
@@ -1373,6 +1377,8 @@ function recalc(){
   }
 
   document.getElementById("carryOver").textContent=fmtH((DATA[currentKey].carry||0));
+  {const _sp=Number(DATA[currentKey].surplus)||0,_sb=document.getElementById("surplusBox");
+   if(_sb){_sb.style.display=_sp>0.009?"block":"none";const _sv=document.getElementById("surplusVal");if(_sv)_sv.textContent=fmtH(_sp);}}
 
   // Stat-grid dynamique (s'adapte au nombre de paliers CCN)
   // Stat-grid : ventilation des heures de la période par paliers légaux (brut).
@@ -2141,6 +2147,9 @@ function recalcCascade(){
 
     // ── Carry total (inchangé) ──
     rc+=ph-(Number(m.paid)||0);
+    // 11/12/2026 : heures payées au-delà de ce qui restait dû (saisie incomplète ou heures majorées
+    // saisies au lieu d'heures réelles). Le reliquat reste à 0, mais on garde l'écart pour l'afficher.
+    m.surplus=rc<0?Math.round(-rc*100)/100:0;
     if(rc<0)rc=0;
     m.carry=rc;
     // Mémoriser qu'une période a été soldée (carry 0 avec au moins un paiement).
@@ -2668,6 +2677,7 @@ function generateMonthlyPDF(){
     ["Heures à "+mRules.taux2+"%",fmtH(h50)],
     ["Heures payées",fmtH(paid)],
     ["Reliquat reporté",fmtH(carry)],
+    ...((Number(monthData.surplus)||0)>0.009?[["Payé au-delà des heures saisies",fmtH(monthData.surplus)]]:[]),
     ["Jours travaillés",allDays.filter(r=>r.h>0).length+" j"],
     [`Généré le`,new Date().toLocaleDateString("fr-FR")],
   ]);
@@ -2734,8 +2744,13 @@ function generateAnnualPDF(){
     const{h25,hInter:hInterA,h50,rules:aRules}=calcWeeks(allDays);
     const paid=md.paid||0;
     const carry=md.carry||0;
+    // 11/12/2026 : payé au-delà de ce qui restait dû (report + heures de la période)
+    let _prevC=0;
+    if(mi>0)_prevC=monthsData[mi-1].carry;
+    else{try{const _r=m2ReportExercice(yearStr);_prevC=_r?(Number(_r.h)||0):0;}catch(e){_prevC=0;}}
+    const surplus=Math.max(0,Math.round((paid-_prevC-total)*100)/100);
     annualTotal+=total;annualPaid+=paid;annualH1+=h25;annualHInter+=(hInterA||0);annualH2+=h50;
-    monthsData.push({mk,start,end,total,h25,hInter:hInterA||0,h50,paid,carry,allDays,aRules});
+    monthsData.push({mk,start,end,total,h25,hInter:hInterA||0,h50,paid,carry,surplus,allDays,aRules});
   }
 
   // Bloc récap global avec labels dynamiques
@@ -2752,6 +2767,8 @@ function generateAnnualPDF(){
     ["Reliquat final", fmtH(monthsData[11]?.carry||0)],
     ["Mois avec heures", monthsData.filter(m=>m.total>0).length+" mois"]
   );
+  const annualSurplus=monthsData.reduce((t,m)=>t+(m.surplus||0),0);
+  if(annualSurplus>0.009)recapLines.push(["Payé au-delà des heures", fmtH(annualSurplus)]);
   curY=pdfRecapBlock(pdf, curY, recapLines);
 
   // Tableau mensuel avec headers dynamiques
@@ -2779,7 +2796,7 @@ function generateAnnualPDF(){
   curY=drawMonthTableHeader(curY);
 
   let qTotal=0,qPaid=0,qH1=0,qHInter=0,qH2=0;
-  monthsData.forEach(({mk,start,end,total,h25,hInter,h50,paid,carry},mi)=>{
+  monthsData.forEach(({mk,start,end,total,h25,hInter,h50,paid,carry,surplus},mi)=>{
     const qi=Math.floor(mi/3)+1;
     chkAnn();
 
@@ -2797,7 +2814,8 @@ function generateAnnualPDF(){
     }
     pdf.text(pdfStr(h50>0?fmtH(h50):"—"),C.H2,curY);
     pdf.text(pdfStr(paid>0?fmtH(paid):"—"),C.PAYE,curY);
-    pdf.text(pdfStr(fmtH(carry)),C.CARRY,curY);
+    if(surplus>0.009){pdf.setTextColor(230,126,34);pdf.text(pdfStr("+"+fmtH(surplus)+" payé"),C.CARRY,curY);pdf.setTextColor(total>0?0:60,total>0?0:60,total>0?0:60);}
+    else pdf.text(pdfStr(fmtH(carry)),C.CARRY,curY);
     pdf.setDrawColor(230,230,230);pdf.line(PDF_MARGIN,curY+2,PDF_W-PDF_MARGIN,curY+2);
     pdf.setFont(undefined,"normal");pdf.setTextColor(0,0,0);
     curY+=PDF_LINE;
@@ -2810,13 +2828,13 @@ function generateAnnualPDF(){
       pdf.setFillColor(220,240,244);pdf.rect(PDF_MARGIN,curY-4,PDF_W-PDF_MARGIN*2,PDF_LINE,"F");
       pdf.setFontSize(8.5);pdf.setFont(undefined,"bold");pdf.setTextColor(...PDF_ACCENT);
       pdf.text(pdfStr(`T${qi} – Sous-total`),C.MOIS,curY);
-      pdf.text(pdfStr(qTotal.toFixed(2)),C.TOTAL,curY);
-      pdf.text(pdfStr(qH1.toFixed(2)),C.H1,curY);
+      pdf.text(pdfStr(fmtH(qTotal)),C.TOTAL,curY);
+      pdf.text(pdfStr(fmtH(qH1)),C.H1,curY);
       if (has3Tiers) {
-        pdf.text(pdfStr(qHInter.toFixed(2)),C.HINTER,curY);
+        pdf.text(pdfStr(fmtH(qHInter)),C.HINTER,curY);
       }
-      pdf.text(pdfStr(qH2.toFixed(2)),C.H2,curY);
-      pdf.text(pdfStr(qPaid.toFixed(2)),C.PAYE,curY);
+      pdf.text(pdfStr(fmtH(qH2)),C.H2,curY);
+      pdf.text(pdfStr(fmtH(qPaid)),C.PAYE,curY);
       pdf.setTextColor(0,0,0);pdf.setFont(undefined,"normal");
       curY+=PDF_LINE+2;qTotal=0;qPaid=0;qH1=0;qHInter=0;qH2=0;
     }
@@ -2835,6 +2853,13 @@ function generateAnnualPDF(){
   pdf.text(pdfStr(fmtH(monthsData[11]?.carry||0)),C.CARRY,curY+1);
   pdf.setTextColor(0,0,0);pdf.setFont(undefined,"normal");
   curY+=PDF_LINE+6;
+  if(annualSurplus>0.009){
+    chkAnn(14);
+    pdf.setFontSize(8);pdf.setTextColor(230,126,34);
+    const _l=pdf.splitTextToSize(pdfStr("Payé au-delà des heures saisies : "+fmtH(annualSurplus)+". Sur ces périodes, il a été payé plus d'heures qu'il n'en restait à payer : vérifie que toutes tes heures sont saisies et que tu as noté des heures réelles (pas des heures majorées)."),PDF_W-PDF_MARGIN*2);
+    pdf.text(_l,PDF_MARGIN,curY);curY+=_l.length*4+4;
+    pdf.setTextColor(0,0,0);
+  }
 
   // Détail jour par jour par mois si option cochée
   if(inclDetail){
