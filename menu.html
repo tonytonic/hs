@@ -1976,6 +1976,22 @@ try{var _eco=sessionStorage.getItem('ecoBack')==='1';sessionStorage.removeItem('
     <span style="font-size:20px;">📅</span> Rappels dans mon calendrier
   </button>
 
+  <!-- 11/12/2026 : chercher une mise à jour sans passer par l'état de l'appli -->
+  <button id="majBtn" type="button" onclick="shMajCheck()" style="
+    width:100%;margin:0 0 14px;padding:12px 16px;border:none;border-radius:16px;cursor:pointer;
+    background:linear-gradient(135deg,#00796b,#26a69a);
+    color:#fff;font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.28);letter-spacing:.01em;">
+    <span id="majBtnIco" style="font-size:20px;">🔄</span> <span id="majBtnTxt">Chercher une mise à jour</span>
+  </button>
+  <div id="majBanner" role="button" tabindex="0" onclick="shMajInstaller()" style="display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;
+    background:linear-gradient(135deg,#00796b,#26a69a);color:#fff;border-radius:16px;padding:13px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+    align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer;">
+    <span style="font-size:22px;">🆕</span><span style="flex:1">Une nouvelle mise à jour est prête.<br><span style="font-weight:500;font-size:12.5px;opacity:.95">Touche ici pour l'installer (quelques secondes).</span></span>
+    <span onclick="event.stopPropagation();document.getElementById('majBanner').style.display='none';" style="font-size:18px;padding:0 4px;opacity:.85">✕</span>
+  </div>
+
   <!-- Nid d'abeille : 5 cercles colorés -->
   <div id="nidAbeille" style="position:relative;width:300px;height:196px;margin:0 auto;">
     <button onclick="openBackupPopup()" style="position:absolute;top:0;left:0;width:86px;height:86px;border-radius:50%;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:10.5px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.3);box-shadow:0 6px 20px rgba(0,0,0,.28);padding:0;background:linear-gradient(145deg,#2196a6,#0d7a8a);">
@@ -5518,5 +5534,61 @@ function hasConsent(){
 })();
 </script>
 <div id="menu-pret" hidden></div>
+
+<script>
+/* 11/12/2026 : mise à jour depuis le menu.
+   - Bouton « Chercher une mise à jour » : demande au service worker de vérifier sw.js.
+     S'il y a une nouvelle version, elle s'installe et la page se recharge toute seule.
+   - Vérification discrète à l'ouverture du menu (au plus une fois par 30 min) : si une
+     nouvelle version arrive, un bandeau « Une nouvelle mise à jour est prête » s'affiche.
+   Les données (localStorage) ne sont jamais touchées : seul le cache des fichiers change. */
+(function(){
+  if(!('serviceWorker' in navigator)){window.shMajCheck=function(){var t=document.getElementById('majBtnTxt');if(t)t.textContent='Mise à jour automatique indisponible sur ce navigateur';};window.shMajInstaller=function(){location.reload();};return;}
+  var hadCtrl=!!navigator.serviceWorker.controller, wantReload=false, reloading=false, ready=false;
+  function txt(t,ico){var e=document.getElementById('majBtnTxt');if(e)e.textContent=t;var i=document.getElementById('majBtnIco');if(i&&ico)i.textContent=ico;}
+  function showBanner(){ready=true;var b=document.getElementById('majBanner');if(b)b.style.display='flex';txt('Installer la nouvelle version','🆕');}
+  function reload(){if(reloading)return;reloading=true;txt('Installation…','⏳');setTimeout(function(){location.reload();},150);}
+  window.shMajInstaller=function(){reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadCtrl){hadCtrl=true;return;}          /* 1re installation : rien à annoncer */
+    if(wantReload)reload(); else showBanner();
+  });
+  function suivre(reg){
+    reg.addEventListener('updatefound',function(){
+      var w=reg.installing;if(!w)return;
+      if(wantReload)txt('Téléchargement de la nouvelle version…','⏳');
+      w.addEventListener('statechange',function(){
+        if(w.state==='activated'&&hadCtrl){if(wantReload)reload();else showBanner();}
+        if(w.state==='redundant'&&wantReload){wantReload=false;txt('Échec du téléchargement, réessaie plus tard','⚠️');}
+      });
+    });
+  }
+  navigator.serviceWorker.getRegistration().then(function(r){if(r)suivre(r);}).catch(function(){});
+  window.shMajCheck=async function(){
+    if(ready){reload();return;}
+    if(!navigator.onLine){txt('Pas de réseau : réessaie plus tard','📵');setTimeout(function(){txt('Chercher une mise à jour','🔄');},3500);return;}
+    txt('Recherche en cours…','⏳');
+    try{
+      var r=await navigator.serviceWorker.getRegistration();
+      if(!r){txt('Mode hors ligne pas encore prêt','⚠️');return;}
+      wantReload=true;
+      await r.update();
+      setTimeout(function(){
+        if(reloading)return;
+        if(r.installing||r.waiting){txt('Téléchargement de la nouvelle version…','⏳');if(r.waiting){try{r.waiting.postMessage({type:'SKIP_WAITING'});}catch(e){}}return;}
+        wantReload=false;
+        txt('Tu as déjà la dernière version ✓','✅');
+        setTimeout(function(){if(!ready)txt('Chercher une mise à jour','🔄');},4000);
+      },1500);
+    }catch(e){wantReload=false;txt('Vérification impossible (réseau ?)','⚠️');setTimeout(function(){txt('Chercher une mise à jour','🔄');},4000);}
+  };
+  /* Vérification discrète à l'ouverture, au plus toutes les 30 min */
+  window.addEventListener('load',function(){setTimeout(function(){
+    try{var last=+(sessionStorage.getItem('SH_MAJ_CHECK')||0);if(Date.now()-last<30*60*1000)return;sessionStorage.setItem('SH_MAJ_CHECK',String(Date.now()));}catch(e){}
+    if(!navigator.onLine)return;
+    navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){});}).catch(function(){});
+  },4000);});
+})();
+</script>
 </body>
 </html>
