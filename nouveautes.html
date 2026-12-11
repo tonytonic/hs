@@ -63,8 +63,20 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
 <div class="version">
   <div class="v-head">
     <span class="v-date">11 décembre 2026</span>
-    <span class="v-num">v10.33</span>
+    <span class="v-num">v10.34</span>
     <span class="v-new-badge">NOUVEAU</span>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Heures mensualisées : payé au-delà de tes heures</b>. Quand une fiche de paie règle plus d'heures sup qu'il n'en restait à payer, le module l'affiche maintenant en orange (« +10h payé ») au lieu d'un simple reliquat à 0, sur l'écran et dans les PDF. Pense à vérifier que toutes tes heures sont saisies et que tu as noté des heures réelles, pas des heures majorées. Les sous-totaux du bilan annuel s'affichent aussi en heures et minutes. <span class="v-tag tag-fix">Amélioration</span></div>
+  </div>
+</div>
+
+<div class="version">
+  <div class="v-head">
+    <span class="v-date">11 décembre 2026</span>
+    <span class="v-num">v10.33</span>
   </div>
 
   <div class="item">
@@ -1256,7 +1268,7 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
 <script>
 // Marquer comme vu quand l'utilisateur ouvre la page
 /* La version lue (et plus seulement « déjà vu ») : le badge du menu revient à chaque nouvelle version. */
-try{ localStorage.setItem('NV_SEEN','v10.33'); }catch(e){}
+try{ localStorage.setItem('NV_SEEN','v10.34'); }catch(e){}
 </script>
 </body>
 </html>
