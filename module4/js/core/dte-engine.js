@@ -610,6 +610,8 @@ class DTEEngine {
 
   _year() {
     try {
+      // 14/12/2026 : année suivie (M1, ou M2 si M1 est vide) — js/annee-active.js
+      if (window.hsAnneeActive) return hsAnneeActive();
       // ACTIVE_YEAR_SUFFIX = année active M1 (navigation M1)
       const s1 = localStorage.getItem('ACTIVE_YEAR_SUFFIX');
       if (s1) return s1;
