@@ -61,8 +61,10 @@ class Heatmap {
     // Stats de l'exercice affiché (26/09/2026) : du début de l'exercice à la clôture annuelle
     // (31/12 à défaut) — avant, toutes les années chargées de M1 et M2 étaient comptées.
     const _ld = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    const _exDeb = (/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem('EXERCISE_START_'+year)||'')) ? localStorage.getItem('EXERCISE_START_'+year) : year+'-01-01';
-    const _exFin = (/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem('ANNUAL_DATE_'+year)||'')) ? localStorage.getItem('ANNUAL_DATE_'+year) : year+'-12-31';
+    // 14/12/2026 : bornes de l'exercice suivi (M1, ou M2 si M1 est vide) — js/annee-active.js
+    const _bornes = window.hsExerciceBornes ? hsExerciceBornes(year) : null;
+    const _exDeb = _bornes ? _bornes.debut : ((/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem('EXERCISE_START_'+year)||'')) ? localStorage.getItem('EXERCISE_START_'+year) : year+'-01-01');
+    const _exFin = _bornes ? _bornes.fin : ((/^\d{4}-\d{2}-\d{2}$/.test(localStorage.getItem('ANNUAL_DATE_'+year)||'')) ? localStorage.getItem('ANNUAL_DATE_'+year) : year+'-12-31');
     const _auj = _ld(new Date());
     const allEntries = Object.entries(days).filter(([k]) => k >= _exDeb && k <= _exFin && k <= _auj);
     const daysHS     = allEntries.filter(([,e]) => !e.absent && e.extra > 0).length;
@@ -123,7 +125,7 @@ class Heatmap {
     // Charger fériés et vacances (M1, M4, M5)
     const _feries = {};
     const _vacances = {};
-    for (const y of [year-1, year, year+1]) {
+    for (const y of [Number(year)-1, Number(year), Number(year)+1]) {
       try { const sd=JSON.parse(localStorage.getItem('SPECIAL_DAYS_'+y)||'{}'); Object.entries(sd).forEach(([d,t])=>{ if(t==='ferie') _feries[d]=true; }); } catch(_){}
       try { const fd=JSON.parse(localStorage.getItem('DTE_FERIES_'+y)||'{}'); Object.keys(fd).forEach(d=>{ _feries[d]=true; }); } catch(_){}
       try { const vac=JSON.parse(localStorage.getItem('DTE_VACANCES_'+y)||'{}'); Object.keys(vac).forEach(d=>{ _vacances[d]=true; }); } catch(_){}
@@ -131,7 +133,7 @@ class Heatmap {
       try { const vac5=JSON.parse(localStorage.getItem('M5_VACANCES_'+y)||'{}'); Object.keys(vac5).forEach(d=>{ _vacances[d]=true; }); } catch(_){}
     }
     // Date de début exercice — depuis EXERCISE_START_<year> (M1) ou défaut au 1er janvier
-    const _exStartRaw = localStorage.getItem('EXERCISE_START_'+year) || '';
+    const _exStartRaw = _exDeb;
     let _startYear;
     if (/^\d{4}-\d{2}-\d{2}$/.test(_exStartRaw)) {
       _startYear = new Date(_exStartRaw + 'T00:00:00');
@@ -159,7 +161,15 @@ class Heatmap {
     const contingentPct = _heatCCN.sansContingent ? 0 : (totalHS > 0 ? (totalHS / _heatLimit) * 100 : (norm ? (norm._contingentPct || 0) : 0)); // 04/10/2026 : pas de contingent (IDCC 3239)
 
     // Génération des mois
-    const monthsHTML = Array.from({length:12}, (_, m) => {
+    // 14/12/2026 : les mois de l'exercice (ex. décembre 2026 → décembre 2027 quand
+    // l'exercice commence le 14/12), et plus seulement janvier → décembre.
+    const _moisListe = [];
+    { let cy = parseInt(_exDeb.slice(0,4),10), cm = parseInt(_exDeb.slice(5,7),10)-1;
+      const fy = parseInt(_exFin.slice(0,4),10), fm = parseInt(_exFin.slice(5,7),10)-1;
+      while ((cy < fy || (cy === fy && cm <= fm)) && _moisListe.length < 14) { _moisListe.push([cy, cm]); cm++; if (cm > 11) { cm = 0; cy++; } } }
+    if (!_moisListe.length) for (let m = 0; m < 12; m++) _moisListe.push([Number(year), m]);
+    const monthsHTML = _moisListe.map(([yr, m]) => {
+      const year = yr;
       const monthKey = `${year}-${String(m+1).padStart(2,'0')}`;
       const daysInMonth = new Date(year, m+1, 0).getDate();
       const firstDow = new Date(year, m, 1).getDay(); // 0=dim
@@ -180,7 +190,11 @@ class Heatmap {
         const isFerie  = _feries[dateKey];
         const isVac    = _vacances[dateKey];
         let level, titleTxt;
-        if (entry) {
+        const horsExo = dateKey < _exDeb || dateKey > _exFin;
+        if (horsExo) {
+          level    = 'empty';
+          titleTxt = `J${day} : hors exercice`;
+        } else if (entry) {
           level    = riskLevel(entry.extra, entry.absent);
           titleTxt = entry.absent ? `J${day} : Absence` : `J${day} : +${entry.extra||0}h HS`;
         } else if (isRestDay) {
@@ -205,7 +219,7 @@ class Heatmap {
         const col  = COLORS[level];
         const title = titleTxt;
         cells += `<div title="${title}" style="
-          aspect-ratio:1;background:${col.bg};
+          aspect-ratio:1;background:${col.bg};${horsExo?'opacity:.3;':''}
           border:1px solid ${level==='crit'?'rgba(255,34,68,0.4)':level==='danger'?'rgba(255,102,0,0.3)':'rgba(0,200,255,0.06)'};
           cursor:crosshair;transition:transform .1s;
           ${level==='crit'?'animation:cell-crit 1.5s ease-in-out infinite;':''}
@@ -215,7 +229,7 @@ class Heatmap {
 
       return `<div style="min-width:85px;">
         <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-muted);
-          text-align:center;margin-bottom:4px;letter-spacing:.1em;">${MONTHS[m]}</div>
+          text-align:center;margin-bottom:4px;letter-spacing:.1em;">${MONTHS[m]}${_moisListe.length>12||_moisListe[0][0]!==_moisListe[_moisListe.length-1][0]?' '+String(year).slice(2):''}</div>
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;">
           ${['D','L','M','M','J','V','S'].map(d=>`<div style="font-family:var(--font-mono);font-size:6px;color:var(--text-muted);text-align:center;">${d}</div>`).join('')}
           ${cells}
