@@ -99,9 +99,11 @@ window.FOX_m1AbsHS = window.FOX_m1AbsHS || function(v, y){
 // arrivait tard, d'où un écran noir puis un saut. Hiver = fox-bg.jpg (390 Ko).
 (function(){
   const _bgs=['../images/fox-bg.jpg','../images/fox-bg-2.jpg','../images/fox-bg-3.jpg','../images/fox-bg-4.jpg'];
-  const q=Math.floor(new Date().getMonth()/3);
+  const _n=new Date(),q=Math.floor(_n.getMonth()/3);
   const el=document.getElementById('bg-decor');
-  if(el) el.src=_bgs[q]||_bgs[0];
+  // 14/12/2026 : décor de Noël et du Nouvel An du 14 au 31 décembre
+  const _noel=(_n.getMonth()===11&&_n.getDate()>=14);
+  if(el) el.src=_noel?'../images/fox-bg-noel.jpg':(_bgs[q]||_bgs[0]);
 })();
 </script>
 
@@ -5913,7 +5915,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const q = Math.floor(now.getMonth() / 3);
     const nextQ = q < 3 ? new Date(now.getFullYear(), (q+1)*3, 1, 0, 5, 0) : new Date(now.getFullYear()+1, 0, 1, 0, 5, 0);
     const msToNext = nextQ - now;
-    setTimeout(() => { updateSeasonalBg(); _scheduleSeasonal(); }, msToNext);
+    // 14/12/2026 : au plus 6 h d'attente. Au-delà de 24,8 jours, setTimeout se déclenche
+    // tout de suite (délai trop grand) et la fonction se relançait en boucle ; et le décor
+    // de Noël doit pouvoir arriver le 14/12 sans attendre le trimestre suivant.
+    setTimeout(() => { updateSeasonalBg(); _scheduleSeasonal(); }, Math.min(msToNext, 6 * 3600 * 1000));
   })();
   // ── Nouvelles features ──
   setTimeout(checkOnboarding, 50);
@@ -8210,7 +8215,9 @@ function updateSeasonalBg() {
   const _bgs = (typeof _SEASONAL_BG !== 'undefined' && Array.isArray(_SEASONAL_BG))
     ? _SEASONAL_BG
     : ['../images/fox-bg.jpg','../images/fox-bg-2.jpg','../images/fox-bg-3.jpg','../images/fox-bg-4.jpg'];
-  const bg   = _bgs[q] || _bgs[0];
+  // 14/12/2026 : décor de Noël et du Nouvel An du 14 au 31 décembre (le 1er janvier → hiver)
+  const _dn  = new Date();
+  const bg   = (_dn.getMonth() === 11 && _dn.getDate() >= 14) ? '../images/fox-bg-noel.jpg' : (_bgs[q] || _bgs[0]);
   const bgEl = document.getElementById('bg-decor');
   if (!bgEl) return;
   // Comparaison robuste basée sur le basename sans casse
