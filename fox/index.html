@@ -930,6 +930,7 @@ body {
 <script src="js/storage.js"></script>
 <script src="js/config.js"></script>
 <script src="../js/hs-officiel.js"></script>
+<script src="../js/annee-active.js"></script>
 <script src="js/module-reader.js"></script>
 <script src="js/xp-system.js"></script>
 <script src="js/leagues.js"></script>
@@ -1042,7 +1043,7 @@ function _kitsuneGetCCN() {
 
   // PRIORITE 3 : base contractuelle M1 (BASE_HEBDO_<annee>) sans CCN definie
   try {
-    const _yr = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const _yr = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     const _bh = Number(localStorage.getItem('BASE_HEBDO_' + _yr));
     if (_bh >= 35) return Object.assign({}, defaultCCN, { seuil: _bh });
   } catch(_) {}
@@ -1540,7 +1541,7 @@ function _getTodayOT() {
     const dd   = String(now.getDate()).padStart(2, '0');
     const todayKey = yyyy + '-' + mm + '-' + dd;  // YYYY-MM-DD local
 
-    const year   = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(yyyy);
+    const year   = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(yyyy)));
     const baseJr = 7;
 
     // M1 : { "YYYY-MM-DD": { extra, recup, absent } }
@@ -2485,7 +2486,7 @@ function _getDailyDanger() {
 
 function _analyzeLegalSituation() {
   try {
-    const year      = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const year      = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     const ccnRules  = _kitsuneGetCCN();
     const _seuilLegal = ccnRules.seuil; // seuil LÉGAL de déclenchement des HS (35h en droit commun)
     // Base CONTRACTUELLE réelle (ex: 39h) — lue depuis M1 (clé BASE_HEBDO_<année>),
@@ -2743,7 +2744,7 @@ function _analyzeLegalSituation() {
   } catch(e) {
     console.warn('_analyzeLegalSituation:', e);
     const fallbackCCN = _kitsuneGetCCN();
-    const _fbYear = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const _fbYear = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     const _fbBase = Math.max(Number(localStorage.getItem('BASE_HEBDO_' + _fbYear)) || 0, fallbackCCN.seuil || 35);
     return {
       daily:  { hasDailyCrit:false, hasDailyRisk:false, dailyRecent:false, maxDayTotal:0, maxDayExtra:0, baseJour:_fbBase/5, daysOver10:0, daysOver12:0 },
@@ -5012,7 +5013,7 @@ function _getExerciceEndDate(year) {
 // FOX_XP_CAP_USED = { year:"2025", used:320, resetDate:"2025-12-31" }
 // Reset quand on entre dans un nouvel exercice (nouvelle ACTIVE_YEAR_SUFFIX)
 function _checkAndResetXpCapYear() {
-  const activeYear  = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+  const activeYear  = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
   const today       = new Date().toISOString().slice(0,10);
   let capState      = {};
   try { capState = JSON.parse(localStorage.getItem('FOX_XP_CAP_USED') || '{}'); } catch(e) {}
@@ -5044,7 +5045,7 @@ function _updateXpCapUsed(deltaHours) {
   try {
     let capState = {};
     try { capState = JSON.parse(localStorage.getItem('FOX_XP_CAP_USED') || '{}'); } catch(e) {}
-    const activeYear = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const activeYear = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     if (capState.year !== activeYear) capState = { year: activeYear, used: 0 };
     capState.used = Math.round(((capState.used || 0) + deltaHours) * 10) / 10;
     capState.lastUpdate = new Date().toISOString().slice(0,10);
@@ -5158,7 +5159,7 @@ function syncModulesAndAwardXP(source) {
     // ── Reset cap annuel si nouvel exercice ──────────────────────────────
     _checkAndResetXpCapYear();
 
-    const currentYear = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const currentYear = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     if (currentYear !== _lastYear && _lastYear !== '') {
       console.log('\uD83E\uDD8A M3 : changement d\'ann\u00E9e d\u00E9tect\u00E9 \u2192 ' + currentYear);
       showNotification('\uD83D\uDCC5 Ann\u00E9e ' + currentYear + ' charg\u00E9e dans FOX', 'info');
@@ -5481,7 +5482,7 @@ function startSyncPolling() {
   // Détection automatique des changements M1/M2 sans modifier ces modules
   // Compare la longueur JSON des données à chaque seconde — changement = re-sync
   function _m1m2Hash() {
-    const year = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+    const year = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
     const m1 = localStorage.getItem('DATA_REPORT_' + year) || '';
     const m2 = localStorage.getItem('CA_HS_TRACKER_V1_DATA_' + year) || '';
     // Checksum simple sur le contenu (pas seulement la longueur)
@@ -5526,7 +5527,8 @@ window.addEventListener('storage', (e) => {
   if (
     e.key.startsWith('DATA_REPORT_') ||
     e.key.startsWith('CA_HS_TRACKER_V1_DATA_') ||
-    e.key === 'ACTIVE_YEAR_SUFFIX'
+    e.key === 'ACTIVE_YEAR_SUFFIX' ||
+    e.key === 'SH_EXO_M2'
   ) {
     setTimeout(() => syncModulesAndAwardXP('storage-event'), 300);
   }
@@ -5534,7 +5536,7 @@ window.addEventListener('storage', (e) => {
   // Invalider le cache popup Kitsune si CCN, accord entreprise ou base M1 changent.
   // Sans ca, le message 35h nickel / base 35h persistait toute la journee
   // meme apres un changement d'accord dans le menu.
-  const _yr_se = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+  const _yr_se = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
   if (
     e.key === 'CCN_IDCC'   ||
     e.key === 'CCN_NOM'    ||
@@ -5618,7 +5620,7 @@ function _foxRefreshStamp(){
     var el = document.getElementById('fox-build-stamp');
     if (!el) return;
     var yr = '';
-    try { yr = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear()); } catch(_){ yr = '?'; }
+    try { yr = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear()))); } catch(_){ yr = '?'; }
     // RAW : combien de jours avec heures FOX trouve-t-il dans M2 et M1 pour cette annee ?
     var m2j = 0, m1j = 0;
     try {
@@ -5665,7 +5667,7 @@ try {
 window._foxDiag = function() {
   const out = [];
   const log = (s) => { out.push(s); console.log(s); };
-  const year = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear());
+  const year = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear())));
 
   log('========== FOX DIAG — annee ' + year + ' ==========');
 
@@ -8645,7 +8647,7 @@ function _setImportStatus(msg, ok) {
 
 // \u2500\u2500 Debug M1 (ajout\u00E9 dans Settings) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 function debugM1Data() {
-  const year = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear();
+  const year = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear()));
   const raw  = localStorage.getItem('DATA_REPORT_' + year);
   const keys = Object.keys(localStorage).filter(k => k.startsWith('DATA_REPORT_'));
   const msg  = `Ann\u00E9e active: ${year}\nCl\u00E9s M1 trouv\u00E9es: ${keys.join(', ') || 'aucune'}\nDonn\u00E9es: ${raw ? Object.keys(JSON.parse(raw)).length + ' entr\u00E9es' : 'vide'}`;
