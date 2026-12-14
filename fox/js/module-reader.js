@@ -19,7 +19,7 @@ window.FOX_m1AbsHS = window.FOX_m1AbsHS || function(v, y){
 
 class ModuleReader {
   constructor() {
-    this.year = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear().toString();
+    this.year = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear().toString()));
     this.module1Data = this.loadModule1Data();
     this.module2Data = this.loadModule2Data();
   }
@@ -141,7 +141,7 @@ class ModuleReader {
   // \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
   syncWithGameState() {
-    this.year      = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear().toString();
+    this.year      = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear().toString()));
     this.module1Data = this.loadModule1Data();
     this.module2Data = this.loadModule2Data();
   }

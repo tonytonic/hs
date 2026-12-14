@@ -17,7 +17,7 @@
   }
   function readM1(yr) { try { return JSON.parse(localStorage.getItem('DATA_REPORT_' + yr) || '{}'); } catch(e) { return {}; } }
   function readM2(yr) { try { return JSON.parse(localStorage.getItem('CA_HS_TRACKER_V1_DATA_' + yr) || '{}'); } catch(e) { return {}; } }
-  function getYear() { return localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear()); }
+  function getYear() { return (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || String(new Date().getFullYear()))); }
   function getAllYears() {
     var yrs = [];
     Object.keys(localStorage).forEach(function(k) {
