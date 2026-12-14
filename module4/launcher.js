@@ -176,7 +176,7 @@
     const badge = document.getElementById('dte-alert-badge');
     if(!badge) return;
     try{
-      const year = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear();
+      const year = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || new Date().getFullYear()));
       const raw  = localStorage.getItem('DATA_REPORT_' + year);
       const rpg  = localStorage.getItem('rpg_burnout');
       let hasCritical = false;

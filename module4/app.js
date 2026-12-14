@@ -700,7 +700,7 @@ document.addEventListener('DOMContentLoaded', function () {
   setInterval(() => {
     try {
       // Hash rapide des données M1 pour détecter un vrai changement
-      const yr   = localStorage.getItem('ACTIVE_YEAR_SUFFIX') || '';
+      const yr   = (window.hsAnneeActive?hsAnneeActive():(localStorage.getItem('ACTIVE_YEAR_SUFFIX') || ''));
       const m1raw = localStorage.getItem('DATA_REPORT_' + yr) || '';
       const m2raw = localStorage.getItem('CA_HS_TRACKER_V1_DATA_' + yr) || '';
       // Inclure la date du jour dans le hash → recalcul automatique chaque nouveau jour
