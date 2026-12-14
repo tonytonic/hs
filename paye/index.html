@@ -3333,7 +3333,7 @@ function closeTip(){
     switchYear(y);
     // En décembre, on se place sur la période de janvier (celle qui a commencé)
     try{ var p1=m2MoisExo(y)[0]; if(m2MoisAuj()<p1){ monthPicker.value=p1; loadMonth(); } }catch(e){}
-    try{ localStorage.setItem('M2_NOUVELLE_ANNEE_VU',y); }catch(e){}
+    try{ localStorage.setItem('M2_NOUVELLE_ANNEE_VU',y); localStorage.setItem('SH_EXO_M2',y); }catch(e){}
     if(window.hsBackupNudge) hsBackupNudge('year');
     verifier();
   };
@@ -3467,8 +3467,12 @@ function closeTip(){
   window.m2VerifierAnnee=verifier;
   // Entre la clôture de décembre et le 31/12 : si l'année suivante est déjà ouverte, on y va
   function anneeEnCours(){try{
-    var t=new Date(),y=parseInt(m2ExoDe(m2MoisAuj()),10),nx=String(y+1);
-    if(String(currentYear)===String(y)&&iso(t)>finDecembre(y)&&Object.keys(loadYearData(nx)||{}).length){
+    var t=new Date(),y=parseInt(m2ExoDe(m2MoisAuj()),10),nx=String(y+1),exo=String(y);
+    if(iso(t)>finDecembre(y)&&Object.keys(loadYearData(nx)||{}).length)exo=nx;
+    /* 14/12/2026 : exercice en cours de M2, lu par Fox, le jumeau numérique et le menu
+       quand M1 n'est pas utilisé (js/annee-active.js) */
+    try{localStorage.setItem('SH_EXO_M2',exo);}catch(e){}
+    if(String(currentYear)===String(y)&&exo===nx){
       registerYear(nx);localStorage.setItem(ACTIVE_YEAR_KEY,nx);currentYear=nx;ALL_DATA[nx]=loadYearData(nx);DATA=ALL_DATA[nx];
       monthPicker.value=m2MoisExo(nx)[0];loadMonth();}
   }catch(e){}}
