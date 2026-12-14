@@ -22,4 +22,16 @@
     }
     return y1;
   };
+  /* Bornes de l'exercice affiché : M1 (EXERCISE_START_ / ANNUAL_DATE_) s'il est utilisé,
+     sinon celles enregistrées par M2, sinon l'année civile.
+     hsExerciceBornes('2027') → {debut:'2026-12-14', fin:'2027-12-12', source:'M2'} */
+  window.hsExerciceBornes=function(annee){
+    var y=String(annee),re=/^\d{4}-\d{2}-\d{2}$/,g=function(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+    var d1=g('EXERCISE_START_'+y),f1=g('ANNUAL_DATE_'+y);
+    if(m1Utilise(y)&&re.test(d1)&&re.test(f1))return {debut:d1,fin:f1,source:'M1'};
+    try{var o=JSON.parse(g('SH_EXO_M2_BORNES')||'{}')||{};var b=o[y];
+      if(b&&re.test(b.debut)&&re.test(b.fin)&&!m1Utilise(y))return {debut:b.debut,fin:b.fin,source:'M2'};}catch(e){}
+    if(re.test(d1)&&re.test(f1))return {debut:d1,fin:f1,source:'M1'};
+    return {debut:y+'-01-01',fin:y+'-12-31',source:'civil'};
+  };
 })();
