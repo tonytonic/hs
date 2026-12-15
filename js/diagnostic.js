@@ -47,7 +47,8 @@
     // ── Migrations et erreurs
     var mig=['M6_MIGR_EXO_V1','M6_EXO_CONTRATS_V1','M6_EXO_NOM_V2','M6_EXO_ALIGN_V4'].filter(function(k){return localStorage.getItem(k);});
     A('');A('Migrations faites : '+(mig.length?mig.join(', '):'aucune'));
-    var er=jget('SH_ERR_LOG');
+    var er=jget('SH_ERR_LOG'),erV=localStorage.getItem('SH_ERR_VER');   // 15/12/2026 : seulement les erreurs de la version installée, de moins de 7 jours
+    if(Array.isArray(er))er=er.filter(function(x){var t=Date.parse(String(x&&x.d||'').replace(' ','T'));return x&&x.v&&(!erV||x.v===erV)&&isFinite(t)&&Date.now()-t<7*86400000;});
     if(Array.isArray(er)&&er.length){A('Dernières erreurs :');er.slice(-10).forEach(function(x){A('  '+x.d+' · '+x.p+' · '+x.m+(x.f?' ('+x.f+':'+x.l+')':''));});}
     else A('Dernières erreurs : aucune');
     return L.join('\n');
