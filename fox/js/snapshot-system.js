@@ -353,5 +353,7 @@ class SnapshotSystem {
 // Export global
 const snapshotSystem = new SnapshotSystem();
 
-// Activer les snapshots automatiques par défaut (toutes les 30 minutes)
-snapshotSystem.enableAutoSnapshots(30);
+// 15/12/2026 : snapshots automatiques désactivés. L'écran des snapshots (main-rpg.js) n'est plus chargé
+// et plusieurs systèmes qu'ils sauvegardent non plus (scenarioSystemAI, quêtes, combat, compétences, inventaire) :
+// toutes les 30 min, Fox plantait avec « Can't find variable: scenarioSystemAI » sans rien enregistrer.
+// snapshotSystem.enableAutoSnapshots(30);
