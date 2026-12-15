@@ -204,7 +204,8 @@ async function run(){
   try{if(navigator.storage&&navigator.storage.persisted){var pe=await navigator.storage.persisted();add(D,pe?'ok':'info',pe?'Données protégées':'Données non protégées',pe?'Le téléphone ne les effacera pas de lui-même.':'En cas de manque de place, le système peut effacer les données d\'une appli web : garde une copie de sauvegarde récente.');}}catch(e){}
   modules();
   // Erreurs
-  var er=jget('SH_ERR_LOG');
+  var er=jget('SH_ERR_LOG'),erV=localStorage.getItem('SH_ERR_VER');   // 15/12/2026 : seulement les erreurs de la version installée, de moins de 7 jours
+  if(Array.isArray(er))er=er.filter(function(x){var t=Date.parse(String(x&&x.d||'').replace(' ','T'));return x&&x.v&&(!erV||x.v===erV)&&isFinite(t)&&Date.now()-t<7*86400000;});
   if(Array.isArray(er)&&er.length){add('Erreurs récentes','warn',er.length+' erreur'+(er.length>1?'s':'')+' technique'+(er.length>1?'s':'')+' enregistrée'+(er.length>1?'s':''),er.slice(-10).reverse().map(function(x){return x.d+' · '+x.p+'\n   '+x.m+(x.f?' ('+x.f+':'+x.l+')':'');}).join('\n')+'\nSi quelque chose ne marche pas : Menu → Nous contacter, avec le rapport de plantage.');}
   else add('Erreurs récentes','ok','Aucune erreur enregistrée','');
   render();$('runAuto').disabled=false;
