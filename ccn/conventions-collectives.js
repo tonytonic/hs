@@ -777,7 +777,7 @@ const CCN_ALIASES = [
   {i:1539,b:null,n:"Commerces de détail de papeterie, fournitures de bureau, bureautique, informatique et librairie",s:"Papeterie fournitures bureau",g:"DC",fj:false},
   {i:1557,b:3049,n:"Commerce des articles de sports et d'équipements de loisirs",s:"Sports équipements loisirs",g:"DC",fj:false},
   {i:1558,b:3238,n:"Personnel des industries céramiques de France",s:"Industries céramiques",g:"DC",fj:false},
-  {i:1586,b:3125,n:"Industrie de la salaison, charcuterie en gros et conserves de viandes",s:"Salaison charcuterie gros",g:"DC",fj:false,x:{contingent:155, src:'accord du 12/11/2009 : 155 h à défaut d\'accord d\'entreprise'}},
+  {i:1586,b:3125,n:"Industrie de la salaison, charcuterie en gros et conserves de viandes",s:"Salaison charcuterie gros",g:"DC",fj:true,x:{contingent:155, src:'accord du 12/11/2009 : 155 h à défaut d\'accord d\'entreprise. Forfait jours : accord du 15/06/2026 (cadres à partir du coefficient 350, 218 jours max, non étendu)'}},  // MAJ 15/12/2026 : fj true (accord forfait jours du 15/06/2026)
   {i:1589,b:3256,n:"Mareyeurs-expéditeurs",s:"Mareyeurs expéditeurs",g:"DC",fj:false,x:{contingent:280, src:'avenant n° 27 du 26/06/2009 : 280 h'}},
   {i:1605,b:3260,n:"Entreprises de désinfection, désinsectisation, dératisation (3D)",s:"Désinfection dératisation",g:"DC",fj:false},
   {i:1611,b:3261,n:"Entreprises de logistique de communication écrite directe",s:"Logistique publicité directe",g:"DC",fj:false,x:{contingent:180, src:'art. 28.6 : 180 h (140 h en cas de variations annuelles)'}},
