@@ -230,7 +230,7 @@
 1499,Miroiterie transformation négoce du verre,0,sourcée,17,01/05/2026,ACTIF,oui (1823.35 €),,
 1505,Commerce détail alimentaire non spécialisé,0,vérifiée,11,01/08/2026,ACTIF,,"Accord du 10/02/2026, étendu par arrêté du 06/07/2026 (JO 10/07/2026), en vigueur au 01/08/2026 — vérifié le 06/10/2026",
 1534,Industrie et commerces en gros des viandes,,sourcée,30,01/02/2026,,oui (1835 €),,
-1536,Distributeurs conseils hors domicile (CHD),,sourcée,24,01/03/2026,,oui (1844 €),,
+1536,Distributeurs conseils hors domicile (CHD),,sourcée,24,01/06/2026,,,,
 1538,Bijouterie joaillerie orfèvrerie (identité non confirmée),0,estimation à confirmer,2,2026,INTROUVABLE_DARES,,DARES: numéro introuvable,Ce numéro IDCC n'existe nulle part dans l'historique DARES depuis 1936. Probablement fabriqué. Bloqué tant que le bon numéro n'est pas identifié — pas la peine de chercher une grille pour l'instant.
 1539,Bureau et numérique Commerces et services,0,vérifiée,5,01/06/2026,ACTIF,oui (1876.41 €),,
 1540,,0,absente de CCN_ALL — périmée — pas de grille,0,,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 1517",Ancien nom officiel: Convention collective départementale des commerces de détail non alimentaires de Toulouse et des communes limitrophes. Ce numéro est remplacé par le 1517 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
