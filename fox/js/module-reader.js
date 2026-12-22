@@ -528,7 +528,9 @@ class ModuleReaderPro extends ModuleReader {
       }
     }
 
-    const last = allWeeks.slice(-weeksBack);
+    // 22/12/2026 : semaines CONSÉCUTIVES. Une semaine sans saisie compte pour la durée de base
+    // (avant : sautée, donc moyenne trop haute). Semaine à cheval sur 2 années : regroupée.
+    const last = this._semainesConsecutives(allWeeks).slice(-weeksBack);
 
     if (last.length === 0) return this._emptyRolling();
 
@@ -538,8 +540,8 @@ class ModuleReaderPro extends ModuleReader {
     const avgExtra   = last.reduce((s, w) => s + w.extra, 0) / last.length;
     const maxTotal   = Math.max(...last.map(w => w.totalHours));
     const violations = {
-      over48    : last.filter(w => w.totalHours >= 48).length,
-      over44avg : last.length >= 12 && avgTotal >= 44,
+      over48    : last.filter(w => w.totalHours > 48).length,
+      over44avg : last.length >= 12 && avgTotal > 44,
       over35    : last.filter(w => w.totalHours > 35).length,
     };
 
@@ -552,6 +554,37 @@ class ModuleReaderPro extends ModuleReader {
 
     return { avgTotal, avgExtra, maxTotal, violations, trend,
              weeksAnalyzed: last.length, weeks: last };
+  }
+
+  _semainesConsecutives(weeks) {
+    if (!weeks.length) return [];
+    const base = y => Math.max(Number(localStorage.getItem('BASE_HEBDO_' + y)) || 0, _mrSeuilCCN());
+    const map = {};
+    weeks.forEach(w => {
+      const a = map[w.week];
+      if (!a) { map[w.week] = Object.assign({}, w); return; }
+      a.extra += w.extra; a.recup += w.recup; a.absent += w.absent;
+      a.totalHours = Math.max(0, base(w.year) + a.extra - a.recup - a.absent);
+      a.overtime = Math.max(0, a.extra - a.recup - a.absent);
+    });
+    const jour = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const cles = Object.keys(map).sort();
+    const m = cles[0].match(/^(\d{4})-W(\d{2})$/);
+    if (!m) return weeks;
+    // Jeudi de la première semaine
+    const d = new Date(Number(m[1]), 0, 4, 12);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 3 + (Number(m[2]) - 1) * 7);
+    const f = new Date(); f.setDate(f.getDate() - 7);          // dernière semaine terminée
+    const finie = this._getISOWeek(jour(f)), derniere = cles[cles.length - 1];
+    const fin = finie > derniere ? finie : derniere;
+    const out = [];
+    for (let g = 0; g < 600; g++, d.setDate(d.getDate() + 7)) {
+      const k = this._getISOWeek(jour(d));
+      if (k > fin) break;
+      out.push(map[k] || { week: k, year: k.slice(0, 4), extra: 0, recup: 0, absent: 0, overtime: 0,
+                           totalHours: base(k.slice(0, 4)), sansSaisie: true });
+    }
+    return out;
   }
 
   _emptyRolling() {
@@ -805,7 +838,7 @@ class ModuleReaderPro extends ModuleReader {
       totalAbsent += yearAbsent;
 
       let m1cov = 0, m2cov = 0;
-      try { m1cov = Object.keys(JSON.parse(localStorage.getItem('DATA_REPORT_' + y)||'{}')).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).length > 0 ? 1 : 0; } catch(e){}
+      try { m1cov = new Set(Object.keys(JSON.parse(localStorage.getItem('DATA_REPORT_' + y)||'{}')).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).map(k=>k.slice(0,7))).size; } catch(e){}
       try { m2cov = Object.keys(JSON.parse(localStorage.getItem('CA_HS_TRACKER_V1_DATA_' + y)||'{}')).filter(k=>/^\d{4}-\d{2}$/.test(k)).length; } catch(e){}
 
       perYear[y] = {
