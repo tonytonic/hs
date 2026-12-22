@@ -62,9 +62,31 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
 <!-- ═══ VERSION LA PLUS RÉCENTE — TOUJOURS EN PREMIER ═══ -->
 <div class="version">
   <div class="v-head">
+    <span class="v-date">22 décembre 2026</span>
+    <span class="v-num">v10.39</span>
+    <span class="v-new-badge">NOUVEAU</span>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Fox : Kitsune creuse ta semaine</b>. Dans la fenêtre de Kitsune, le bouton « Aller plus loin dans l'analyse » ouvre ta semaine, jour par jour, à partir de tes heures sup du compteur annuel ou des heures mensualisées. Kitsune te dit si une limite est dépassée, et combien d'heures enlever pour repasser en dessous. <span class="v-tag tag-new">Nouveau</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Simule tes horaires</b>. Change les heures d'un jour et vois tout de suite le résultat : heures sup et majorations de ta convention, 10 h par jour, 48 h par semaine, moyenne sur 12 semaines, repos. « Essayer cette version » applique le conseil de Kitsune. Rien n'est enregistré dans tes compteurs. <span class="v-tag tag-new">Nouveau</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Fox : des alertes plus justes</b>. Une semaine à 48 h pile n'est plus comptée comme un dépassement, la moyenne sur 12 semaines tient compte des semaines sans heures sup, et chaque alerte indique sa raison et sa date. Les seuils du graphique suivent ta convention. <span class="v-tag tag-fix">Correction</span></div>
+  </div>
+</div>
+
+<div class="version">
+  <div class="v-head">
     <span class="v-date">21 décembre 2026</span>
     <span class="v-num">v10.38</span>
-    <span class="v-new-badge">NOUVEAU</span>
   </div>
 
   <div class="item">
@@ -1351,7 +1373,7 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
 <script>
 // Marquer comme vu quand l'utilisateur ouvre la page
 /* La version lue (et plus seulement « déjà vu ») : le badge du menu revient à chaque nouvelle version. */
-try{ localStorage.setItem('NV_SEEN','v10.38'); }catch(e){}
+try{ localStorage.setItem('NV_SEEN','v10.39'); }catch(e){}
 </script>
 </body>
 </html>
