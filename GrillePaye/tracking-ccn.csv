@@ -17,7 +17,7 @@
 7024,Production agricole et CUMA,14,vérifiée,12,01/10/2026,ACTIF,oui (1867.06 €),juristique.org (page complète),"Production agricole/CUMA. Table complète 12 paliers horaires: 12,02€ à 24,16€. Avenant n°10 du 20/01/2026 — statut extension: en attente au moment de l'article (à reconfirmer, l'avenant n°9 précédent lui était déjà étendu 01/07/2025)."
 3239,Particuliers employeurs emploi à domicile,12,vérifiée,12,01/11/2026,ACTIF,,,
 2098,Prestataires de services secteur tertiaire,11,sourcée,23,01/08/2026,ACTIF,oui (1870 €),,
-1090,Commerce réparation automobile cycle motocycle,10,vérifiée,12,01/06/2026,ACTIF,oui (1882 €),,
+1090,Commerce réparation automobile cycle motocycle,10,sourcée,34,2026,ACTIF,,,
 1480,Journalistes,10,sourcée,8,01/01/2026,ACTIF,oui (1890 €),,
 1875,Cabinets et cliniques vétérinaires,10,vérifiée,3,01/01/2026,,oui (1885.8 €),,
 3043,Nettoyage entreprises de propreté,10,vérifiée,27,01/04/2026,ACTIF,oui (1877.67 €),,
@@ -123,7 +123,7 @@
 1256,Cadres entreprises équipements thermiques climatisation,1,sourcée,12,01/07/2026,ACTIF,,,
 1286,Confiserie chocolaterie biscuiterie détail artisans,1,vérifiée,12,01/11/2026,ACTIF,oui (1870.09 €),,
 1314,Maisons alimentation succursales gérants mandataires,1,vérifiée,6,01/06/2026,HISTORIQUE_PERIME,oui (1875 €),,
-1405,Expédition exportation fruits légumes,1,vérifiée,5,01/06/2026,ACTIF,,,
+1405,Expédition exportation fruits légumes,1,sourcée,10,01/04/2026,ACTIF,,,
 1408,Distribution logistique services énergies proximité,1,vérifiée,16,01/05/2026,ACTIF,oui (1870.64 €),juristique.org+salaire-minimum.com+convention.fr (croisés),"Négoce/distribution combustibles (brochure 3004) — identité DARES confirmée, contenu plausible (livreur cohérent avec distribution). Renommée depuis 'Distribution, logistique et services des énergies de proximité' (même IDCC/brochure, juste un nouveau nom). Accord du 3/04/2026, effectif 01/05/2026, +1%, range 1870,64€-7597,85€/mois (signé, en attente d'extension au 28/05/2026 - à reconfirmer). ⚠️ Ne pas confondre avec IDCC 1388 (Pétrole/majors, minima plus élevés) — vérifié, ce sont deux CCN cousines distinctes, 1408 est la bonne pour ce contenu."
 1512,Promotion immobilière,1,vérifiée,14,01/01/2026,,oui (1885 €),"Avenant n° 51 du 12/01/2026 (minima au 1/01/2026), étendu — vérifié ligne à ligne contre le fonds droit le 21/09/2026",
 1513,Bière et boissons rafraîchissantes,1,sourcée,23,01/09/2026,,,,
@@ -132,7 +132,7 @@
 1607,Industries des jeux jouets et connexes,1,sourcée,22,01/04/2026,ACTIF,,DARES,IDCC 1607 réel = jeux/jouets/articles de fêtes/Noël/puériculture. Contenu actuel = 'Ouvrier filature coton' (textile). Aucun rapport. À signaler.
 1761,Commerce de gros des tissus tapis linge de maison,1,fusionnée — grille de la convention de rattachement,1,,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 573","Ancien nom officiel: Convention collective du commerce de gros des tissus, tapis et linge de maison. Ce numéro est remplacé par le 573 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant."
 1921,Commissaires de justice (ex-huissiers),1,périmée — pas de grille,0,,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 3250",Ancien nom officiel: Convention collective nationale des huissiers de justice. Ce numéro est remplacé par le 3250 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
-2046,Centres de lutte contre le cancer (CLCC),1,vérifiée,3,24/10/2024,ACTIF,,convention.fr+abacus-conseil+legisocial,"Personnel non médical CLCC (brochure 3201) — identité confirmée, contenu générique 'ouvrier débutant' plausible. Grosse réforme de classification en juillet 2024 (avenant 2024-02, fusion praticien/non-praticien) dont je n'ai pas le détail complet. Seul point ferme: groupe A non-praticien = 21 622€/an brut (accord 24/10/2024, ~1802€/mois) — mais pas la grille complète tous groupes. REJETÉ: AdvizExperts (encore) donnait 1650€ niveau I, motif habituel (source peu fiable confirmée 4e fois). Reste incomplet, honnêtement."
+2046,Centres de lutte contre le cancer (CLCC),1,sourcée,18,01/08/2026,ACTIF,,convention.fr+abacus-conseil+legisocial,"Personnel non médical CLCC (brochure 3201) — identité confirmée, contenu générique 'ouvrier débutant' plausible. Grosse réforme de classification en juillet 2024 (avenant 2024-02, fusion praticien/non-praticien) dont je n'ai pas le détail complet. Seul point ferme: groupe A non-praticien = 21 622€/an brut (accord 24/10/2024, ~1802€/mois) — mais pas la grille complète tous groupes. REJETÉ: AdvizExperts (encore) donnait 1650€ niveau I, motif habituel (source peu fiable confirmée 4e fois). Reste incomplet, honnêtement."
 2104,Thermalisme,1,estimation à confirmer,3,2026,HISTORIQUE_PERIME,,convention.fr+perseepharma.fr+payfit,"IMPORTANT: Pharmacie d'officine = IDCC 1996 (brochure 3052), confirmé 4+ sources — PAS 2104. Le contenu actuel (préparateur en pharmacie) semble viser l'officine mais est sous le mauvais numéro. ⚠️ Le MAINTENANCE.md fourni cite lui-même 'pharmacie officine (IDCC 2104)' — même erreur à la source. Vérifier si 2104 correspond à autre chose de légitime, ou si c'est partout la même confusion à corriger (2104->1996)."
 2156,Grands magasins et magasins populaires,1,vérifiée,8,01/01/2026,ACTIF,oui (1890 €),,
 2335,Personnel agences générales assurances,1,vérifiée,7,01/06/2026,ACTIF,,,
@@ -349,7 +349,7 @@
 2190,Missions locales et PAIO,0,vérifiée,3,2026,ACTIF,,DARES,Missions locales/PAIO (insertion jeunes) vs 'agent service hospitalier CLCC' actuel. Aucun rapport.
 2219,Taxis,,sourcée,11,01/10/2026,,oui (1881.14 €),,
 2230,Surveillance de la qualité de l air,0,vérifiée,17,01/06/2026,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 1486",Ancien nom officiel: Convention collective nationale des associations agréées de surveillance de la qualité de l'air. Ce numéro est remplacé par le 1486 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
-2272,Assainissement et maintenance industrielle,,sourcée,15,20/02/2026,,,,
+2272,Assainissement et maintenance industrielle,,sourcée,15,01/10/2026,,,,
 2344,Sidérurgie,0,vérifiée,2,2026,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 3248",Ancien nom officiel: Convention collective de la sidérurgie. Ce numéro est remplacé par le 3248 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
 2372,Distribution directe,0,estimation à confirmer,3,2026,ACTIF,,DARES,Distribution directe (prospectus/imprimés pub) vs 'clerc commissaire de justice' actuel. Aucun rapport.
 2395,"Assistants maternels du particulier employeur (ancienne convention, fusionnée dans l'IDCC 3239)",0,périmée — pas de grille,0,,HISTORIQUE_PERIME,,,
@@ -374,7 +374,7 @@
 3151,Fabrication de la chaux,0,sans grille (estimation % SMIC),0,,,,,
 3160,Associations gestion comptabilité,0,estimation à confirmer,2,2026,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 787",Ancien nom officiel: Convention collective nationale des associations de gestion et de comptabilité  (annexée à la convention collective nationale du personnel des cabinets d'experts-comptables et de commissaires aux comptes 0787). Ce numéro est remplacé par le 787 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
 3168,Professions de la photographie,,sourcée,18,15/02/2024,,oui (1767 €),,
-3203,Structures coopératives agricoles bétail viande,0,estimation à confirmer,2,2026,ACTIF,,DARES,Structures associatives de pêche de loisir vs 'ouvrier abattoir' actuel. Aucun rapport.
+3203,Structures coopératives agricoles bétail viande,0,estimation à confirmer,14,01/06/2026,ACTIF,,DARES,Structures associatives de pêche de loisir vs 'ouvrier abattoir' actuel. Aucun rapport.
 3210,Banque Populaire,0,sourcée,11,01/01/2024,,,,
 3211,Salariés des établissements privés (OGEC),0,estimation à confirmer,7,01/06/2026,,oui (1881.05 €),,
 3213,Économistes de la construction et métreurs-vérificateurs,,vérifiée,10,11/07/2026,,oui (1883.47 €),,
