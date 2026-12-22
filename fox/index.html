@@ -271,6 +271,8 @@ window._fox_pre = (function() {
     <div id="fox-text" style="background:rgba(255,140,66,0.08);border:1px solid rgba(255,140,66,0.2);border-radius:12px;padding:14px;color:#ccc;line-height:1.6;font-size:0.9rem;margin-bottom:14px;">
       🦊 Salut ! Je surveille tes heures en ami. Clique sur moi depuis l'écran principal pour mes conseils !
     </div>
+    <button id="kitsune-plus-loin" onclick="ouvrirAnalysePoussee()" style="width:100%;background:linear-gradient(135deg,#FF8C42,#FF6B35);border:none;color:#fff;border-radius:12px;padding:12px;font-size:0.92rem;font-weight:700;cursor:pointer;margin-bottom:4px;">🔍 Aller plus loin dans l'analyse</button>
+    <div style="font-size:0.7rem;color:#777;text-align:center;margin-bottom:10px;">Ta semaine en détail, puis simule d'autres horaires</div>
     <div id="kitsune-scenario-box" style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;margin-top:10px;color:#bbb;font-size:0.85rem;line-height:1.6;">
       <div id="kitsune-scenario-title" style="color:#FF8C42;font-weight:700;margin-bottom:8px;"></div>
       <div id="kitsune-scenario-text"></div>
@@ -341,27 +343,46 @@ window._fox_pre = (function() {
 <div class="fox-popup-backdrop" id="popup-analyse">
   <div class="fox-popup">
     <div class="fox-popup-header">
-      <h2 class="fox-popup-title">⚖️ Analyse Juridique</h2>
+      <h2 class="fox-popup-title">🦊 Kitsune creuse ta semaine</h2>
       <button class="fox-popup-close" onclick="closePopup('popup-analyse')">✕</button>
     </div>
-    <div style="font-size:0.75rem;color:#666;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Saisie semaine courante (heures/jour)</div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px;">
+    <style>
+      #ka-img{width:92px;height:104px;object-fit:contain;flex-shrink:0;filter:brightness(1.2) contrast(1.1);mix-blend-mode:screen;transform-origin:50% 100%}
+      #ka-bulle{position:relative;flex:1;min-width:0;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,0.05);color:#e8e8e8;font-size:0.86rem;line-height:1.5;transition:border-color .3s}
+      #ka-bulle:before{content:'';position:absolute;left:-7px;top:44px;width:12px;height:12px;background:#15152a;border-left:1px solid;border-bottom:1px solid;border-color:inherit;transform:rotate(45deg)}
+      .ka-ok #ka-bulle{border-color:rgba(102,187,106,.6)} .ka-vigi #ka-bulle{border-color:rgba(255,202,40,.6)} .ka-garde #ka-bulle{border-color:rgba(239,83,80,.7)}
+      .ka-ok #ka-img{animation:kaSaut .7s ease 2} .ka-vigi #ka-img{animation:kaPenche 2.4s ease-in-out infinite} .ka-garde #ka-img{animation:kaGarde .45s ease 2}
+      @keyframes kaSaut{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px) scale(1.03)}}
+      @keyframes kaPenche{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+      @keyframes kaGarde{0%,100%{transform:scale(1)}25%{transform:translateX(-4px) scale(1.06)}75%{transform:translateX(4px) scale(1.06)}}
+      @media (prefers-reduced-motion:reduce){#ka-img{animation:none!important}}
+    </style>
+    <div id="kitsune-avis" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <img id="ka-img" src="../images/foxplayer.PNG" alt="Kitsune">
+      <div id="ka-bulle"><div id="ka-texte" aria-live="polite"></div>
+        <button id="ka-essai" onclick="analyseEssayerCorrige()" style="display:none;margin-top:9px;width:100%;background:rgba(102,187,106,0.15);border:1px solid rgba(102,187,106,0.5);color:#A5D6A7;border-radius:9px;padding:8px;font-size:0.78rem;font-weight:700;cursor:pointer;">✨ Essayer cette version</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <div id="analyse-mode" style="font-size:0.82rem;font-weight:700;color:#FF8C42;"></div>
+      <button id="analyse-reel" onclick="analyseChargerReel()" style="display:none;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#ccc;border-radius:8px;padding:6px 10px;font-size:0.74rem;cursor:pointer;flex-shrink:0;">↺ Ma vraie semaine</button>
+    </div>
+    <div id="analyse-aide" style="font-size:0.74rem;color:#888;line-height:1.5;margin-bottom:10px;"></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:10px;">
       <div style="text-align:center;font-size:0.65rem;color:#555;">Lun</div><div style="text-align:center;font-size:0.65rem;color:#555;">Mar</div><div style="text-align:center;font-size:0.65rem;color:#555;">Mer</div><div style="text-align:center;font-size:0.65rem;color:#555;">Jeu</div><div style="text-align:center;font-size:0.65rem;color:#555;">Ven</div><div style="text-align:center;font-size:0.65rem;color:#555;">Sam</div><div style="text-align:center;font-size:0.65rem;color:#555;">Dim</div>
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="7" id="day0">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="7" id="day1">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="7" id="day2">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="7" id="day3">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="7" id="day4">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="0" id="day5">
-      <input class="day-input" type="number" inputmode="decimal" min="0" max="24" value="0" id="day6">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="7" id="day0">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="7" id="day1">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="7" id="day2">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="7" id="day3">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="7" id="day4">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="0" id="day5">
+      <input class="day-input" style="width:100%;min-width:0;box-sizing:border-box;" type="number" inputmode="decimal" min="0" max="24" step="any" value="0" id="day6">
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-night"> Nuit</label>
-      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-sunday"> Dimanche</label>
-      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-saturday"> Samedi</label>
-      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-holiday"> Férié</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-night"> Travail de nuit</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;color:#aaa;cursor:pointer;"><input type="checkbox" id="chk-holiday"> Jour férié travaillé</label>
     </div>
-    <button onclick="runAnalyse()" style="width:100%;background:linear-gradient(135deg,#FF8C42,#FF6B35);border:none;color:#fff;border-radius:12px;padding:13px;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(255,140,66,0.3);">⚡ Analyser maintenant</button>
+    <button onclick="analyseSimuler()" style="width:100%;background:linear-gradient(135deg,#FF8C42,#FF6B35);border:none;color:#fff;border-radius:12px;padding:13px;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(255,140,66,0.3);">⚡ Simuler avec ces heures</button>
     <div id="analyse-results" style="display:none;margin-top:16px;">
       <div id="analyse-summary" style="background:rgba(255,140,66,0.08);border:1px solid rgba(255,140,66,0.2);border-radius:12px;padding:14px;color:#ccc;font-size:0.88rem;line-height:1.6;margin-bottom:10px;"></div>
       <div id="analyse-violations" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
@@ -921,7 +942,7 @@ body {
 .scenario-card-mini{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:11px 13px;cursor:pointer;transition:all 0.2s;}
 .scenario-card-mini:hover{background:rgba(255,140,66,0.05);border-color:rgba(255,140,66,0.2);}
 .scenario-card-mini .sc-name{font-weight:700;color:#eee;font-size:0.87rem;}
-.scenario-card-mini .sc-legal{font-size:0.76rem;color:#777;margin-top:3px;}
+.scenario-card-mini .sc-legal{font-size:0.76rem;color:#9a9aa8;margin-top:3px;}
 </style>
 
 <!-- Scripts (ordre inchangé) -->
@@ -938,6 +959,7 @@ body {
 <script src="js/leagues.js"></script>
 <script src="js/badges.js"></script>
 <script src="js/scenarios-fox-data.js"></script>
+<script src="js/legal-engine.js"></script><!-- 22/12/2026 : moteur de l'onglet Analyse (limites de la convention, 12 dernières semaines, contingent officiel) -->
 <script src="js/data-bridge.js"></script>
 <script src="js/snapshot-system.js"></script>
 <script src="js/export-rtf.js"></script>
@@ -2565,8 +2587,8 @@ function _analyzeLegalSituation() {
       const extra = Number(val.extra || 0);
       if (extra <= 0) return;
       const tot = baseJour + extra;
-      if (tot >= 10) daysOver10++;
-      if (tot >= 12) daysOver12++;
+      if (tot > 10) daysOver10++;   // 22/12/2026 : 10 h, 12 h, 48 h, 44 h pile = limite atteinte, pas dépassée
+      if (tot > 12) daysOver12++;
       if (tot > maxDayTotal) { maxDayTotal = tot; maxDayExtra = extra; maxDayDate = dk; }
     });
     const daily = {
@@ -2575,8 +2597,8 @@ function _analyzeLegalSituation() {
       maxDayExtra:  Math.round(maxDayExtra * 100) / 100,
       maxDayDate, daysOver10, daysOver12,
       // 04/10/2026 : IDCC 3239 : 10 h / 12 h par jour du Code non applicables (L7221-2) → pas d'alerte
-      hasDailyRisk: !ccnRules.sansContingent && maxDayTotal >= 10,
-      hasDailyCrit: !ccnRules.sansContingent && maxDayTotal >= 12,
+      hasDailyRisk: !ccnRules.sansContingent && maxDayTotal > 10,
+      hasDailyCrit: !ccnRules.sansContingent && maxDayTotal > 12,
       // Jour de violation recent ? (<= 21 jours) — sert a NE PAS afficher dans la bulle/popup
       // une vieille journee >10h/12h comme si elle etait actuelle. Les COMPTEURS annuels
       // (daysOver10/12) restent eux non bornes (stats reelles de l'annee).
@@ -2628,18 +2650,31 @@ function _analyzeLegalSituation() {
     weekArr.forEach(w => {
       const isVac = _isVacWeekM4(w.mon) || weeksWithDayOff.has(isoWeekKey(w.mon || ''));
       if (!isVac && w.total > maxWeekTotal) { maxWeekTotal = w.total; maxWeekMon = w.mon; }
-      if (!isVac && w.total >= _maxSem) weeksOver48++;
-      if (!isVac && w.total >= 44) weeksOver44++;
+      if (!isVac && w.total > _maxSem) weeksOver48++;
+      if (!isVac && w.total > 44) weeksOver44++;
     });
     // Moyenne 12 semaines — les semaines vacances comptent comme baseHebdo (35h)
     // Elles font baisser la moyenne naturellement, sans être exclues
     // Seul maxWeekTotal exclut les semaines vacances (pic ponctuel non représentatif)
-    const weekArrAvg = weekArr.map(w => {
+    const _saisies = weekArr.map(w => {
       const isVac = _isVacWeekM4(w.mon) || weeksWithDayOff.has(isoWeekKey(w.mon || ''));
       return isVac ? { ...w, total: baseHebdo } : w; // vacances = semaine normale 35h
     });
-    for (let i = 0; i < weekArrAvg.length; i++) {
-      const win = weekArrAvg.slice(Math.max(0, i - 11), i + 1);
+    // 22/12/2026 : la moyenne porte sur des semaines CONSÉCUTIVES. Une semaine sans saisie (entre la
+    // première saisie et la dernière semaine terminée) compte pour la durée de base : avant elle
+    // était sautée, et la moyenne était trop haute.
+    const weekArrAvg = [];
+    if (_saisies.length) {
+      const _parLundi = {}; _saisies.forEach(w => { _parLundi[w.mon] = w; });
+      const _iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const _dj = new Date(); _dj.setDate(_dj.getDate() - (_dj.getDay() + 6) % 7 - 7);
+      const _derniere = _saisies[_saisies.length - 1].mon, _fin = _iso(_dj) > _derniere ? _iso(_dj) : _derniere;
+      for (let d = new Date(_saisies[0].mon + 'T12:00:00'), g = 0; _iso(d) <= _fin && g < 60; d.setDate(d.getDate() + 7), g++) {
+        weekArrAvg.push(_parLundi[_iso(d)] || { mon: _iso(d), total: baseHebdo, ot: 0 });
+      }
+    }
+    for (let i = 11; i < weekArrAvg.length; i++) {
+      const win = weekArrAvg.slice(i - 11, i + 1);
       const avg = win.reduce((s, w) => s + w.total, 0) / win.length;
       if (avg > maxAvg12) maxAvg12 = avg;
     }
@@ -2666,17 +2701,18 @@ function _analyzeLegalSituation() {
       maxWeekTotal: Math.round(maxWeekTotal * 100) / 100,
       maxWeekMon, weeksOver48, weeksOver44,
       maxAvg12:     Math.round(maxAvg12 * 100) / 100,
-      hasWeekViol:  !_maxMoy && maxWeekTotal >= _maxSem,
+      hasWeekViol:  !_maxMoy && maxWeekTotal > _maxSem,
       maxSem: _maxSem, maxSemMoyenne: _maxMoy, conv3239: _c3239,
       avgConv: Math.round(maxAvgConv * 100) / 100, avgConvN: _cvN, avgConvMax: _cvMax,
-      hasAvgConvViol: !!_cvN && weekArr.length >= _cvN && maxAvgConv > _cvMax,
+      hasAvgConvViol: !!_cvN && weekArrAvg.length >= _cvN && maxAvgConv > _cvMax,
       // Art. L3121-22 : moyenne sur 12 sem CONSECUTIVES — il faut au moins 12 sem effectives
       // Sans cette protection, 1 seule semaine à 45h déclenche l'alerte (faux positif)
-      hasAvgViol:   !_c3239 && weekArr.length >= 12 && maxAvg12 >= 44,
+      hasAvgViol:   !_c3239 && weekArrAvg.length >= 12 && maxAvg12 > 44,
       // Alerte uniquement à partir de 44h moyenne 12 sem (Art. L3121-22)
       // Pas d'alerte sous-seuil — le seuil légal est 44h, point.
       hasWeekAlert: false,
       totalWeeks:   weekArr.length,
+      semainesSuivies: weekArrAvg.length,   // semaines consécutives depuis la première saisie
       // Semaine ISO courante (peut etre partielle) — total correct via weekArr
       isoWeekTotal: _curWeekEntry ? Math.round(_curWeekEntry.total * 100) / 100 : 0,
       isoWeekHS:    _curWeekEntry ? Math.round(_curWeekEntry.ot * 100) / 100 : 0,
@@ -2927,13 +2963,13 @@ function _generateDynamicMessageBase(situation, deltaH, burnoutScore) {
     const name_pr = (localStorage.getItem('FOX_USER_NAME') || localStorage.getItem('SH_PRENOM') || '');
     const pr_pr   = name_pr ? name_pr + ', ' : '';
     const _isPrevW = !!(s.weekly && s.weekly.isPrevWeek);
-    const _semLbl  = _isPrevW ? 'La semaine passée' : 'Ta semaine';
+    const _semLbl  = _isPrevW ? (name_pr ? 'la semaine passée' : 'La semaine passée') : (name_pr ? 'ta semaine' : 'Ta semaine');
     const _semLbl2 = _isPrevW ? 'la semaine passée' : 'cette semaine';
 
     // 04/10/2026 : IDCC 3239 → plafond et majorations de la convention, pas les articles du Code
     const _w3239 = !!s.weekly.conv3239, _wMax = s.weekly.maxSem || 48, _wMoy = !!s.weekly.maxSemMoyenne;
     const _sansCont = _kitsuneSansContingent();
-    if (_w3239 && cwTotal >= _wMax) {
+    if (_w3239 && cwTotal > _wMax) {
       return {
         titre: `${_wMoy ? '⚠️' : '🚨'} ${_isPrevW ? 'Sem. passée' : 'Semaine'} à ${_fmtH(cwTotal)} — ${_wMoy ? 'au-delà de ' + _wMax + 'h' : 'maximum de la convention'}`,
         message: _wMoy
@@ -2948,7 +2984,7 @@ function _generateDynamicMessageBase(situation, deltaH, burnoutScore) {
       };
     }
     // Choisir le message selon le niveau de surcharge
-    if (!_w3239 && cwTotal >= 48) {
+    if (!_w3239 && cwTotal > 48) {
       return {
         titre: `🚨 ${_isPrevW ? 'Sem. passée' : 'Semaine'} à ${_fmtH(cwTotal)} — plafond légal`,
         message: `${pr_pr}${_semLbl} atteint ${_fmtH(cwTotal)} (${_fmtH(cwHS)} de HS). Le plafond légal de 48h est dépassé (Art. L3121-20). Ces heures doivent être majorées et figurer sur ta fiche de paie.`,
@@ -2959,15 +2995,16 @@ function _generateDynamicMessageBase(situation, deltaH, burnoutScore) {
         ],
         alerte: { niveau: 'danger', texte: `⚠️ ${_fmtH(cwTotal)}/sem — Art. L3121-20 : 48h maximum` }
       };
-    } else if (!_w3239 && cwTotal >= 44) {
+    } else if (!_w3239 && cwTotal > 44) {
       // Lire la vraie moyenne 12 semaines depuis s.weekly pour ne pas alarmer à tort
       const avg12 = (s && s.weekly && s.weekly.maxAvg12) ? Math.round(s.weekly.maxAvg12 * 10) / 10 : 0;
-      const avg12Over = avg12 >= 44;
+      const _has12 = (s.weekly.semainesSuivies || 0) >= 12;   // 22/12/2026 : pas de « moyenne sur 12 semaines » avec moins de 12 semaines saisies
+      const avg12Over = _has12 && avg12 > 44;
       return {
         titre: `⚠️ ${_isPrevW ? 'Sem. passée' : 'Semaine'} à ${_fmtH(cwTotal)} — semaine chargée`,
         message: avg12Over
           ? `${pr_pr}${_fmtH(cwTotal)} ${_semLbl2} (${_fmtH(cwHS)} de HS). Ta moyenne sur 12 semaines atteint ${_fmtH(avg12)} — au-delà de la limite de 44h (Art. L3121-22).`
-          : `${pr_pr}${_fmtH(cwTotal)} ${_semLbl2} (${_fmtH(cwHS)} de HS). C'est au-dessus de 44h mais ta moyenne sur 12 semaines reste raisonnable. Si ce rythme se répète, surveille la tendance (Art. L3121-22).`,
+          : `${pr_pr}${_fmtH(cwTotal)} ${_semLbl2} (${_fmtH(cwHS)} de HS). C'est au-dessus de 44h, mais permis sur une semaine : la limite de 44h est une moyenne sur 12 semaines${_has12 ? ', et la tienne reste en dessous' : ''}. Si ce rythme se répète, surveille la tendance (Art. L3121-22).`,
         actions: [
           `HS majorées : ${_kitsuneMajTxt(cwHS)}`,
           avg12Over ? 'Deux seuils franchis — en parler à ton responsable' : 'Semaine ponctuelle — continue à saisir pour suivre la tendance',
@@ -2975,7 +3012,7 @@ function _generateDynamicMessageBase(situation, deltaH, burnoutScore) {
         ],
         alerte: avg12Over
           ? { niveau: 'warning', texte: `⚠️ Moy. 12 sem : ${_fmtH(avg12)} — limite 44h dépassée (Art. L3121-22)` }
-          : { niveau: 'info', texte: `📊 ${_fmtH(cwTotal)} cette semaine — moy. 12 sem : ${avg12 > 0 ? _fmtH(avg12) : 'calcul en cours'}` }
+          : { niveau: 'info', texte: `📊 ${_fmtH(cwTotal)} ${_semLbl2} — moy. 12 sem : ${_has12 ? _fmtH(avg12) : 'pas encore 12 semaines saisies'}` }
       };
     } else {
       // Entre baseHebdo et 44h
@@ -2985,15 +3022,15 @@ function _generateDynamicMessageBase(situation, deltaH, burnoutScore) {
       const _isPrev = !!(s.weekly && s.weekly.isPrevWeek);
       return {
         titre: _isPrev
-          ? `Sem. passee — ${_fmtH(cwTotal)} (${_fmtH(cwHS)} de HS)`
+          ? `Sem. passée — ${_fmtH(cwTotal)} (${_fmtH(cwHS)} de HS)`
           : `${jourNow} — semaine à ${_fmtH(cwTotal)}`,
         message: _isPrev
-          ? `${pr_pr}la semaine passée totalisait ${_fmtH(cwTotal)} (base ${_fmtH(s.baseHebdo || 35)} + ${_fmtH(cwHS)} de HS). Majoration : ${_kitsuneMajTxt(cwHS)} ${_w3239 ? '(convention IDCC 3239)' : '(Art. L3121-36)'}. Vérifie ton prochain bulletin.`
+          ? `${name_pr ? pr_pr + 'la' : 'La'} semaine passée totalisait ${_fmtH(cwTotal)} (base ${_fmtH(s.baseHebdo || 35)} + ${_fmtH(cwHS)} de HS). Majoration : ${_kitsuneMajTxt(cwHS)} ${_w3239 ? '(convention IDCC 3239)' : '(Art. L3121-36)'}. Vérifie ton prochain bulletin.`
           : `${pr_pr}${_fmtH(cwTotal)} cette semaine (base ${_fmtH(s.baseHebdo || 35)} + ${_fmtH(cwHS)} de HS). Majoration : ${_kitsuneMajTxt(cwHS)} ${_w3239 ? '(convention IDCC 3239)' : '(Art. L3121-36)'}.`,
         actions: [
           'Saisies enregistrées dans FOX ✓',
           'Vérifier les majorations sur ta prochaine fiche de paie',
-          _sansCont ? 'Pas de contingent annuel pour ta convention' : 'Surveille le contingent annuel (max 220h par défaut)'
+          _sansCont ? 'Pas de contingent annuel pour ta convention' : 'Surveille ton contingent annuel (' + _fmtH((s.annual && s.annual.contingentMax) || 220) + ' pour ta convention)'
         ],
         alerte: cwTotal >= 40 ? { niveau: 'info', texte: `📊 ${_fmtH(cwTotal)}/sem — heures majorées à vérifier sur le bulletin` } : null
       };
@@ -4405,6 +4442,26 @@ function _fmtH(dec) {
 
 // ── Injecte le contexte 'semaine courante / bilan lundi' dans s.weekly ────────
 // Extrait de la boucle de rendu pour etre testable. Lit M1/M2 + lastWeek* de weekArr.
+/* 22/12/2026 : bandeau du popup. Avant : « Situation critique » sans explication, à cause d'un
+   dépassement n'importe quand dans l'année, même sous une semaine normale.
+   Maintenant : l'alerte du message, sinon le motif et la date du dépassement de l'année. */
+function _kitsuneAlertePopup(s, alerteMsg) {
+  if (alerteMsg && (alerteMsg.niveau === 'danger' || alerteMsg.niveau === 'warning')) return alerteMsg;
+  const d = s.daily || {}, w = s.weekly || {}, a = s.annual || {};
+  const jour = k => k ? ' (' + k.slice(8, 10) + '/' + k.slice(5, 7) + ')' : '';
+  const recent = k => !!k && (Date.now() - new Date(k + 'T12:00:00').getTime()) <= 21 * 864e5;
+  const m = [];
+  let danger = false;
+  if (w.hasWeekViol) { m.push('semaine de ' + _fmtH(w.maxWeekTotal) + (w.maxWeekMon ? ' (lundi ' + w.maxWeekMon.slice(8, 10) + '/' + w.maxWeekMon.slice(5, 7) + ')' : '') + ', max ' + (w.maxSem || 48) + 'h'); danger = danger || recent(w.maxWeekMon); }
+  if (d.hasDailyRisk) { m.push('journée de ' + _fmtH(d.maxDayTotal) + jour(d.maxDayDate) + ', max 10h'); danger = danger || (d.hasDailyCrit && d.dailyRecent); }
+  if (w.hasAvgViol) m.push('moyenne de ' + _fmtH(w.maxAvg12) + ' sur 12 semaines, max 44h');
+  if (w.hasAvgConvViol) m.push('moyenne de ' + _fmtH(w.avgConv) + ' sur ' + (w.avgConvN >= 17 ? '4 mois' : w.avgConvN + ' semaines') + ', max ' + w.avgConvMax + 'h');
+  if (a.hasContingentDanger) m.push('contingent atteint : ' + _fmtH(a.annualOT) + ' / ' + _fmtH(a.contingentMax));
+  else if (a.hasContingentAlert) m.push('contingent à ' + a.contingentPct + ' %');
+  if (!m.length) return alerteMsg || null;
+  return { niveau: danger ? 'danger' : 'warning', texte: '⚠️ Dans ton année : ' + m.slice(0, 2).join(' · ') };
+}
+
 function _injectCurrentWeekContext(s) {
   // ── Semaine COURANTE (HS posees jusqu'ici) + bilan du LUNDI ──────────
     // S'appuie sur le calcul correct par semaine ISO (s.weekly.lastWeek* issu de weekArr).
@@ -4765,8 +4822,7 @@ function kitsuneNarrateOvertime(deltaH, source) {
         titre: dynamicMsg.titre,
         message: dynamicMsg.message,
         actions: dynamicMsg.actions,
-        alerte: s.globalLevel === 'danger' ? { niveau: 'danger', texte: 'Situation critique' } : 
-                s.globalLevel === 'warning' ? { niveau: 'warning', texte: 'Vigilance recommandée' } : null
+        alerte: _kitsuneAlertePopup(s, dynamicMsg.alerte)
       }
     };
     
@@ -4932,7 +4988,7 @@ function openPopup(id) {
     const p = bd.querySelector('.fox-popup'); if (p) p.classList.add('popin');
   });
   if (id==='popup-modules')  { syncModulesAndAwardXP('popup'); setTimeout(refreshModulesPopup, 150); }
-  else if (id==='popup-analyse') { syncModulesAndAwardXP('popup'); }
+  else if (id==='popup-analyse') { syncModulesAndAwardXP('popup'); analyseChargerReel(); }
   if (id==='popup-burnout')  refreshBurnoutPopup();
   if (id==='popup-quetes')   refreshQuestesPopup();
   if (id==='popup-scenarios') initScenariosPopup();
@@ -5565,7 +5621,7 @@ window.addEventListener('storage', (e) => {
 //    ouverture (restauration de sauvegarde, import, edition), le cache popup/bulle
 //    est purge automatiquement -> recalcul propre, sans rien taper.
 // \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
-const FOX_BUILD = '2026-10-04.52'; // 04/10/2026 : règles 3239 (plafond, majorations, pas d'alerte 10 h/jour) —  // version du moteur Kitsune (affichee par _foxDiag)
+const FOX_BUILD = '2026-12-22.60'; // 22/12/2026 : limites strictes, bandeau expliqué, couleurs du graphique — // 04/10/2026 : règles 3239 (plafond, majorations, pas d'alerte 10 h/jour) —  // version du moteur Kitsune (affichee par _foxDiag)
 (function _foxAutoClean(){
   // (0) Changement de VERSION du code -> purge du cache d'affichage.
   // Garantit qu'apres un deploiement, l'ancien message en cache (ex: '35h nickel'
@@ -6321,13 +6377,174 @@ function spawnFatigueParticles(n) {
 }
 
 // \u2500\u2500 Analyse \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+/* 22/12/2026 : analyse poussée ouverte depuis Kitsune. Elle part de la VRAIE semaine (celle que
+   Kitsune commente : en cours, sinon la dernière terminée), lue dans M1 ou M2, puis chaque
+   modification d'une case bascule en simulation (rien n'est enregistré dans M1/M2). */
+let _analyseMode = 'simu', _analyseSemaine = '', _analysePassee = false, _analyseCorrige = null;
+function ouvrirAnalysePoussee() {
+  closePopup('popup-fox');
+  setTimeout(() => openPopup('popup-analyse'), 360);
+}
+function _analyseIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+/* M1 et M2 n'enregistrent que les heures sup : une journée = durée de base / 5 + heures sup du jour. */
+function _analyseSemaineReelle() {
+  const s = _analyzeLegalSituation();
+  _injectCurrentWeekContext(s);
+  const w = s.weekly || {};
+  if (!w.currentWeekTotal) return null;
+  // Même semaine que Kitsune : en cours, sinon la dernière terminée
+  let lundi = new Date(); lundi.setHours(12, 0, 0, 0);
+  lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+  const prec = !!(w.isPrevWeek && w.lastWeekMon);
+  if (prec) lundi = new Date(w.lastWeekMon + 'T12:00:00');
+  const cache = {};
+  // Une date de fin décembre peut être rangée dans l'exercice suivant : on regarde les années voisines
+  const lireAn = (pre, y) => { const k = pre + y; if (!(k in cache)) { try { cache[k] = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) { cache[k] = {}; } } return cache[k]; };
+  const base = (Number(s.baseHebdo) || 35) / 5, src = {}, jours = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(lundi); d.setDate(d.getDate() + i);
+    const k = _analyseIso(d), y = d.getFullYear();
+    let x = 0, trouve = false;
+    [y, y + 1, y - 1].some(a => {
+      const o = lireAn('DATA_REPORT_', a)[k];
+      if (!o || typeof o !== 'object') return false;
+      x = Number(o.extra || 0) - Number(o.recup || 0) - window.FOX_m1AbsHS(o, String(a));
+      if (x) src.M1 = 1;
+      return (trouve = true);
+    });
+    if (!trouve) [y, y + 1, y - 1].some(a => {
+      const m = lireAn('CA_HS_TRACKER_V1_DATA_', a)[k.slice(0, 7)], h = Number(m && m.days ? (m.days[d.getDate()] || 0) : 0);
+      if (h) { x = h; src.M2 = 1; }
+      return !!h;
+    });
+    jours.push(Math.round(Math.max(0, (i < 5 ? base : 0) + x) * 100) / 100);
+  }
+  const cle = _analyseIso(lundi);
+  return { jours, base, prec, cle, src: Object.keys(src).join(' et ') || 'M1', du: cle.slice(8, 10) + '/' + cle.slice(5, 7) };
+}
+function _analyseEntete(titre, aide, bouton) {
+  const g = i => document.getElementById(i);
+  g('analyse-mode').textContent = titre; g('analyse-aide').textContent = aide;
+  g('analyse-reel').style.display = bouton ? 'inline-block' : 'none';
+}
+function analyseChargerReel() {
+  let r = null;
+  try { r = _analyseSemaineReelle(); } catch (e) { console.warn('[FOX] analyse, vraie semaine :', e); }
+  ['chk-night', 'chk-holiday'].forEach(i => { document.getElementById(i).checked = false; });
+  const c = _kitsuneGetCCN() || {}, base = (Number(c.seuil) || 35) / 5;
+  const jours = r ? r.jours : [base, base, base, base, base, 0, 0];
+  jours.forEach((h, i) => { document.getElementById('day' + i).value = h; });
+  if (r) {
+    _analyseMode = 'reel'; _analyseSemaine = r.cle; _analysePassee = r.prec;
+    _analyseEntete('📅 ' + (r.prec ? 'Ta semaine passée' : 'Ta semaine en cours') + ' (du ' + r.du + ')',
+      'Tes heures sup lues dans ' + r.src + ', ajoutées à une journée de ' + _fmtH(r.base) + '.' +
+      ' Change une case pour simuler, rien n\'est enregistré.', false);
+  } else {
+    _analyseMode = 'simu'; _analyseSemaine = ''; _analysePassee = false;
+    _analyseEntete('🧪 Simulation', 'Pas d\'heures sup saisies ces deux dernières semaines dans M1 ou M2. Voici une semaine de base : change les heures pour simuler.', false);
+  }
+  runAnalyse();
+}
+function _analysePasserEnSimu() {
+  if (_analyseMode === 'simu') return;
+  _analyseMode = 'simu';
+  _analyseEntete('🧪 Simulation', 'Tu as modifié ta semaine : appuie sur « Simuler avec ces heures ». Rien n\'est enregistré dans M1 ou M2.', true);
+  document.getElementById('analyse-results').style.display = 'none';
+  _kitsuneDit('vigi', 'Change ce que tu veux, puis lance la simulation : je te dis ce que ça donne.', null);
+}
+function analyseSimuler() {
+  if (_analyseMode === 'simu') _analyseEntete('🧪 Simulation', 'Voilà ce que donneraient ces horaires. Rien n\'est enregistré dans M1 ou M2.', !!_analyseSemaine);
+  runAnalyse();
+}
+/* ── Kitsune commente l'analyse ── */
+function _kitsuneDit(humeur, texte, corrige) {
+  const bloc = document.getElementById('kitsune-avis'), img = document.getElementById('ka-img'), pnj = document.getElementById('kitsune-svg');
+  if (!bloc) return;
+  // Ne recharger l'image que si elle change (sinon Kitsune disparaît un instant sur iPhone)
+  const srcPnj = pnj && pnj.getAttribute('src');
+  if (srcPnj && img.getAttribute('src') !== srcPnj) img.src = srcPnj;
+  bloc.className = ''; void bloc.offsetWidth; bloc.className = 'ka-' + humeur;
+  document.getElementById('ka-texte').textContent = texte;
+  _analyseCorrige = corrige;
+  document.getElementById('ka-essai').style.display = corrige ? 'block' : 'none';
+}
+/* Plus petite baisse pour repasser sous les limites de la semaine (10 h par jour, maximum de la semaine, 1 jour de repos) */
+function _analyseVersionCorrigee(dh, ctx) {
+  const a = dh.slice(), r2 = x => Math.round(x * 100) / 100;
+  if (!ctx.c3239) {
+    a.forEach((h, i) => { if (h > 10) a[i] = 10; });
+    if (a.every(h => h > 0)) a[a.lastIndexOf(Math.min(...a))] = 0;
+  }
+  if (!ctx.maxSemEnMoyenne) {
+    let exc = r2(a.reduce((x, y) => x + y, 0) - ctx.maxSem);
+    const mini = ctx.seuil / 5;
+    for (let g = 0; exc > 0.001 && g < 20; g++) {
+      const i = a.lastIndexOf(Math.max(...a)), cut = Math.min(exc, a[i] > mini ? a[i] - mini : a[i]);
+      a[i] = r2(a[i] - cut); exc = r2(exc - cut);
+    }
+  }
+  return a;
+}
+function _kitsuneCommente(result, gs) {
+  const ctx = result.context; if (!ctx) { document.getElementById('kitsune-avis').style.display = 'none'; return; }
+  const J = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const nom = (localStorage.getItem('FOX_USER_NAME') || localStorage.getItem('SH_PRENOM') || '').trim();
+  const tot = Math.round(gs.weeklyHours * 100) / 100, reel = _analyseMode === 'reel', dh = gs.dailyHours;
+  const codes = result.violations.map(v => v.code), semaine = codes.some(c => /^V0(1|3|5|9)$/.test(c));
+  const hs = Math.max(0, Math.round((tot - ctx.seuil) * 100) / 100);
+  let t = nom ? nom + ', ' : '', corrige = null, humeur;
+  if (semaine) {
+    humeur = 'garde';
+    const pb = [];
+    if (codes.includes('V01')) pb.push('la semaine dépasse ' + _fmtH(ctx.maxSem) + ' de ' + _fmtH(tot - ctx.maxSem));
+    const longs = ctx.c3239 ? [] : dh.map((h, i) => h > 10 ? J[i] : '').filter(Boolean);
+    if (longs.length) pb.push(longs.length > 2 ? longs.length + ' journées dépassent 10h' : longs.join(' et ') + (longs.length > 1 ? ' dépassent 10h' : ' dépasse 10h'));
+    if (codes.includes('V09')) pb.push('tu n\'as aucun jour de repos');
+    t += pb.join(', et ') + '. ';
+    corrige = _analyseVersionCorrigee(dh, ctx);
+    const diff = corrige.map((h, i) => ({ i, d: Math.round((dh[i] - h) * 100) / 100 })).filter(x => x.d > 0);
+    const enMoins = _fmtH(diff.reduce((a, x) => a + x.d, 0)) + ' en moins (' + diff.map(x => J[x.i] + ' −' + _fmtH(x.d)).join(', ') + ')';
+    const apres = foxScenarioEngineExpert(Object.assign({}, gs, { dailyHours: corrige, weeklyHours: corrige.reduce((a, b) => a + b, 0), hasSundayWork: corrige[6] > 0, hasSaturdayWork: corrige[5] > 0 }));
+    if (!diff.length || apres.violations.some(v => /^V0(1|3|5|9)$/.test(v.code))) corrige = null;
+    else if (reel && _analysePassee) t += 'Il aurait fallu ' + enMoins + '. Garde une trace de tes horaires et vérifie ton bulletin.';
+    else t += 'Avec ' + enMoins + ', tu repasses sous les limites.';
+    if (corrige && apres.violations.some(v => v.code === 'V02')) t += ' Mais ta moyenne sur ' + ctx.nMoy + ' semaines resterait trop haute.';
+  } else if (codes.includes('V02')) {
+    humeur = 'vigi';
+    t += (nom ? 'cette' : 'Cette') + ' semaine passe toute seule, mais ta moyenne sur ' + ctx.nMoy + ' semaines dépasse ' + _fmtH(ctx.maxMoy) + '. Il te faut des semaines plus légères.';
+  } else if (codes.length) {
+    humeur = 'vigi';
+    t += (nom ? 'cette' : 'Cette') + ' semaine est dans les limites. Par contre, une semaine récente les a dépassées : regarde en dessous.';
+  } else {
+    const reste = Math.round((ctx.maxSem - tot) * 100) / 100;
+    humeur = !ctx.maxSemEnMoyenne && reste <= 4 ? 'vigi' : 'ok';
+    t += (nom ? 'tu' : 'Tu') + ' es dans les limites' + (hs ? ', avec ' + _fmtH(hs) + ' sup' : '') + '. ';
+    if (ctx.maxSemEnMoyenne) t += tot > ctx.maxSem ? 'Tu passes ' + _fmtH(ctx.maxSem) + ' cette semaine : c\'est permis si ta moyenne sur 4 mois reste en dessous.' : '';
+    else t += reste > 0 ? 'Il reste ' + _fmtH(reste) + ' avant le maximum de ' + _fmtH(ctx.maxSem) + '.' : 'Tu es pile au maximum de ' + _fmtH(ctx.maxSem) + '.';
+  }
+  t = t.trim();
+  _kitsuneDit(humeur, t.charAt(0).toUpperCase() + t.slice(1), corrige);
+}
+function analyseEssayerCorrige() {
+  if (!_analyseCorrige) return;
+  const c = _analyseCorrige;
+  c.forEach((h, i) => { document.getElementById('day' + i).value = h; });
+  _analysePasserEnSimu();
+  _analyseEntete('🧪 Version de Kitsune', 'La même semaine, ramenée sous les limites. Rien n\'est enregistré dans M1 ou M2.', true);
+  runAnalyse();
+}
+document.addEventListener('input', e => {
+  if (e.target && e.target.id && /^(day[0-6]|chk-(night|holiday))$/.test(e.target.id)) _analysePasserEnSimu();
+});
+
 function runAnalyse() {
   const dh = [0,1,2,3,4,5,6].map(i=>Number(document.getElementById('day'+i).value)||0);
   const gs = {
     weeklyHours:dh.reduce((s,h)=>s+h,0), dailyHours:dh,
+    semaine:_analyseSemaine,   // lundi de la semaine analysée (vide : pas de saisie récente)
     hasNightWork:document.getElementById('chk-night').checked,
-    hasSundayWork:document.getElementById('chk-sunday').checked||dh[6]>0,
-    hasSaturdayWork:document.getElementById('chk-saturday').checked||dh[5]>0,
+    hasSundayWork:dh[6]>0,
+    hasSaturdayWork:dh[5]>0,
     hasHolidayWork:document.getElementById('chk-holiday').checked,
   };
   // Moteur d'analyse — fallback si non disponible
@@ -6341,7 +6558,7 @@ function runAnalyse() {
     const ot = Math.max(0, gs.weeklyHours - 35);
     const viol = [];
     if (gs.weeklyHours > 48) viol.push({ label:'Semaine > 48h', article:'L3121-20' });
-    if (gs.weeklyHours > 44) viol.push({ label:'Semaine > 44h', article:'L3121-22' });
+    // 22/12/2026 : la limite de 44 h est une moyenne sur 12 semaines (L3121-22), pas une limite par semaine
     gs.dailyHours.forEach(function(h,i) { if (h > 10) viol.push({ label:'Journée > 10h (jour '+(i+1)+')', article:'L3121-18' }); });
     const score = Math.min(100, Math.round(ot * 8 + viol.length * 15));
     result = {
@@ -6355,10 +6572,12 @@ function runAnalyse() {
   const box = document.getElementById('analyse-results');
   box.style.display='block';
   const _sc = result.riskScore||0;
-  const _scColor = _sc >= 60 ? '#EF5350' : _sc >= 30 ? '#FFA726' : '#66BB6A';
-  const _scLabel = _sc >= 75 ? 'Situation préoccupante — action recommandée'
+  const _scColor = _sc >= 75 ? '#EF5350' : _sc >= 50 ? '#FF8C42' : _sc >= 25 ? '#FFCA28' : '#66BB6A';
+  const _nbLim = (result.violations || []).length;
+  const _scLabel = _nbLim ? (_nbLim > 1 ? _nbLim + ' limites dépassées' : '1 limite dépassée') + ' — à vérifier'
+    : _sc >= 75 ? 'Situation préoccupante — action recommandée'
     : _sc >= 50 ? 'Charge élevée — surveillance nécessaire'
-    : _sc >= 25 ? 'Légère tension — restez vigilant'
+    : _sc >= 25 ? 'Légère tension — reste vigilant'
     : 'Situation normale';
   document.getElementById('analyse-summary').innerHTML =
     `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
@@ -6368,16 +6587,17 @@ function runAnalyse() {
        </div>
        <div>
          <div style="font-weight:700;color:#ccc;font-size:0.92rem;">${result.riskLevel?.emoji||''} ${result.riskLevel?.label||''}</div>
-         <div style="font-size:0.75rem;color:#666;margin-top:2px;">${_scLabel}</div>
+         <div style="font-size:0.78rem;color:#a0a0ac;margin-top:2px;">${_scLabel}</div>
        </div>
      </div>
      <div style="background:rgba(255,255,255,0.04);border-radius:4px;height:5px;margin-bottom:10px;">
        <div style="background:${_scColor};width:${_sc}%;height:5px;border-radius:4px;"></div>
      </div>
-     <div style="font-size:0.82rem;color:#aaa;line-height:1.6;">${result.summary||''}</div>
-     <div style="margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:7px;font-size:0.7rem;color:#555;line-height:1.6;">
-       <strong style="color:#444;">Comment lire ce score ?</strong><br>
-       0–24 : aucune alerte · 25–49 : vigilance · 50–74 : charge élevée · 75–100 : violations détectées
+     ${result.violations?.length && result.context ? '' : `<div style="font-size:0.82rem;color:#aaa;line-height:1.6;">${result.summary||''}</div>`}
+     ${(result.infos&&result.infos.length)?'<div style="margin-top:8px;font-size:0.78rem;color:#bbb;line-height:1.55;">'+result.infos.map(i=>'\u2139\uFE0F '+i.label+(i.article?' <small style="opacity:0.5">art. '+i.article+'</small>':'')).join('<br>')+'</div>':''}
+     <div style="margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:7px;font-size:0.72rem;color:#9a9aa8;line-height:1.6;">
+       <strong style="color:#b8b8c4;">Comment lire ce score ?</strong><br>
+       0–24 : sain · 25–49 : vigilance · 50–74 : risque · 75–100 : danger. Le score additionne les limites dépassées, tes heures sup et la charge de tes dernières semaines.
      </div>`;
   document.getElementById('analyse-violations').innerHTML =
     !(result.violations?.length)
@@ -6388,11 +6608,14 @@ function runAnalyse() {
     `<div class="scenario-card-mini">
        <div class="sc-name">${s.name}</div>
        <div class="sc-legal">${s.legal||''} \u00B7 ${s.risk||'\u2014'}</div>
-       <div style="font-size:0.78rem;color:#777;margin-top:4px;">${s.conseil?.message||''}</div>
+       <div style="font-size:0.8rem;color:#b0b0bc;margin-top:4px;line-height:1.5;">${s.conseil?.message||''}</div>
      </div>`).join('');
-  if (result.violations?.length>0 && typeof gainXP==='function') gainXP(50,'Violation d\u00E9tect\u00E9e');
-  var _hvEl = document.getElementById('hud-violations'); if (_hvEl) _hvEl.textContent = result.violations?.length||0;
-  refreshHUD();
+  _kitsuneCommente(result, gs);
+  // 22/12/2026 : une simulation ne touche pas aux compteurs (l'ancien appel gainXP visait une fonction qui n'existe plus)
+  if (_analyseMode === 'reel' && _analyseSemaine) {
+    var _hvEl = document.getElementById('hud-violations'); if (_hvEl) _hvEl.textContent = result.violations?.length||0;
+    refreshHUD();
+  }
 }
 
 // \u2500\u2500 Modules popup \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -6415,7 +6638,7 @@ function refreshModulesPopup() {
       </div>
       <div style="font-size:0.72rem;color:#666;margin-bottom:10px;">
         ${src === 'fusion'
-          ? 'Fusion intelligente \u2014 M1 et M2 combin\u00E9s mois par mois, z\u00E9ro doublon. Le cumul est pr\u00E9serv\u00E9 m\u00EAme si vous changez de module.'
+          ? 'Fusion intelligente \u2014 M1 et M2 combin\u00E9s mois par mois, z\u00E9ro doublon. Le cumul est pr\u00E9serv\u00E9 m\u00EAme si tu changes de module.'
           : `Source forc\u00E9e manuellement sur ${src}. Les mois sans donn\u00E9es dans ${src} sont compl\u00E9t\u00E9s par l'autre module.`
         }
       </div>
@@ -6458,28 +6681,32 @@ function refreshModulesPopup() {
       </div>
       <div style="display:grid;grid-template-columns:repeat(${(() => {
         const ccn = _kitsuneGetCCN();
-        return ccn.taux_inter !== null ? 4 : 3;
+        // 22/12/2026 : convention à taux unique (ex. 3239 assistant maternel, +10 %) : une seule case
+        if (ccn.taux_inter == null && ccn.taux1 === ccn.taux2) return 2;
+        return ccn.taux_inter != null ? 4 : 3;
       })()},1fr);gap:8px;font-size:0.83rem;margin-top:8px;">
         ${(() => {
           const ccn = _kitsuneGetCCN();
           const label1 = ccn.taux1 || 25;
           const label2 = ccn.taux_inter || 10;
           const label3 = ccn.taux2 || 50;
-          const has3Tiers = ccn.taux_inter !== null;
+          const has3Tiers = ccn.taux_inter != null;
+          const unSeulTaux = !has3Tiers && ccn.taux1 === ccn.taux2;
           return `
         <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:10px;text-align:center;">
           <div style="color:#555;font-size:0.7rem;">HS +${label1}%</div>
-          <div style="font-weight:700;color:#eee;">${_fmtH((cum?.totalPlus25||0))}</div>
+          <div style="font-weight:700;color:#eee;">${_fmtH((cum?.totalPlus25||0) + (unSeulTaux ? (cum?.totalPlus50||0) : 0))}</div>
         </div>
         ${has3Tiers ? `
         <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:10px;text-align:center;">
           <div style="color:#555;font-size:0.7rem;">HS +${label2}%</div>
           <div style="font-weight:700;color:#eee;">${_fmtH((cum?.totalPlus10||0))}</div>
         </div>` : ''}
+        ${unSeulTaux ? '' : `
         <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:10px;text-align:center;">
           <div style="color:#555;font-size:0.7rem;">HS +${label3}%</div>
           <div style="font-weight:700;color:#eee;">${_fmtH((cum?.totalPlus50||0))}</div>
-        </div>
+        </div>`}
         <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:10px;text-align:center;">
           <div style="color:#555;font-size:0.7rem;">XP bonus</div>
           <div style="font-weight:700;color:#FFD700;">+${cum?.xpBonus||0} XP</div>
@@ -6536,7 +6763,7 @@ function refreshModulesPopup() {
       </div>`;
   });
 
-  if (!years.length) html += '<p style="color:#555;text-align:center;">Aucune donn\u00E9e \u2014 ouvrez le Module 1 ou 2.</p>';
+  if (!years.length) html += '<p style="color:#555;text-align:center;">Aucune donn\u00E9e \u2014 ouvre le Module 1 ou 2.</p>';
   // \u2500\u2500 Diagnostic M1 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   try {
     const y = (moduleReader.detectAllYears ? moduleReader.detectAllYears() : []).join(', ') || '\u2014';
@@ -9408,10 +9635,18 @@ function renderEvolutionChart(mode) {
   const toX = i => PAD.left + i * xStep;
   const toY = v => PAD.top + cH - (v / yMax * cH);
 
+  // 22/12/2026 : seuils selon la convention (avant : +8 h et +13 h en dur, base 35 h)
+  const _cg = (typeof _kitsuneGetCCN === 'function' && _kitsuneGetCCN()) || {};
+  const _gBase = Number(_cg.seuil) || 35, _gMax = _cg.sansContingent ? (Number(_cg.maxHebdo) || 48) : 48;
+  const _gR = Math.max(1, _gMax - _gBase), _gV = Math.round(_gR * 8 / 13 * 2) / 2;
+
   // Seuils de référence
   const y35  = toY(0);   // base 0 extra = ligne 0
   const y8   = toY(8);   // seuil signalétique +8h/sem
   const y13  = toY(13);  // seuil 48h hebdo = +13h base 35
+
+  // En mode mois, la couleur vient de la moyenne par semaine du mois : la légende le dit
+  const _gU = mode === 'month' ? ' sup/sem.' : ' sup';
 
   // Construire le path
   const pts = data.points.map((p, i) => ({ x: toX(i), y: toY(p.val), ...p }));
@@ -9449,10 +9684,10 @@ function renderEvolutionChart(mode) {
 
   <!-- Seuils légaux (seulement en mode semaine) -->
   ${mode === 'week' ? `
-  <line x1="${PAD.left}" y1="${toY(13).toFixed(1)}" x2="${W - PAD.right}" y2="${toY(13).toFixed(1)}" stroke="rgba(229,57,53,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="${W - PAD.right + 2}" y="${toY(13)+4}" fill="rgba(229,57,53,0.6)" font-size="7">48h</text>
-  <line x1="${PAD.left}" y1="${toY(8).toFixed(1)}" x2="${W - PAD.right}" y2="${toY(8).toFixed(1)}" stroke="rgba(255,140,66,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="${W - PAD.right + 2}" y="${toY(8)+4}" fill="rgba(255,140,66,0.5)" font-size="7">43h</text>
+  <line x1="${PAD.left}" y1="${toY(_gR).toFixed(1)}" x2="${W - PAD.right}" y2="${toY(_gR).toFixed(1)}" stroke="rgba(229,57,53,0.35)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="${W - PAD.right + 2}" y="${toY(_gR)+4}" fill="rgba(229,57,53,0.6)" font-size="7">${_fmtH(_gMax)}</text>
+  <line x1="${PAD.left}" y1="${toY(_gV).toFixed(1)}" x2="${W - PAD.right}" y2="${toY(_gV).toFixed(1)}" stroke="rgba(255,140,66,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="${W - PAD.right + 2}" y="${toY(_gV)+4}" fill="rgba(255,140,66,0.5)" font-size="7">${_fmtH(_gBase + _gV)}</text>
   ` : ''}
 
   <!-- Zone aire -->
@@ -9466,7 +9701,7 @@ function renderEvolutionChart(mode) {
     // En mode semaine : seuils directs (HS/sem)
     // En mode mois    : normaliser par 4.33 semaines avant de comparer
     const valNorm = mode === 'month' ? p.val / 4.33 : p.val;
-    const col = p.isVac ? '#1D9E75' : valNorm >= 13 ? '#E53935' : valNorm >= 8 ? '#FF8C42' : '#4CAF50';
+    const col = p.isVac ? '#1D9E75' : valNorm > _gR ? '#E53935' : valNorm >= _gV ? '#FF8C42' : '#4CAF50';
     const title = p.isVac
       ? `${p.fullLabel} : 🌴 Congé / Vacances${p.val > 0 ? ' (+' + _fmtH(p.val) + ' sup)' : ''}`
       : `${p.fullLabel} : ${_fmtH(p.val)} sup`;
@@ -9485,9 +9720,9 @@ function renderEvolutionChart(mode) {
   // Légende
   if (legend) {
     legend.innerHTML = [
-      { col:'#4CAF50', label:'Normal (<8h sup)', shape:'circle' },
-      { col:'#FF8C42', label:'Vigilance (8-13h sup)', shape:'circle' },
-      { col:'#E53935', label:'Alerte (>13h sup)', shape:'circle' },
+      { col:'#4CAF50', label:'Normal (<' + _fmtH(_gV) + _gU + ')', shape:'circle' },
+      { col:'#FF8C42', label:'Vigilance (' + _fmtH(_gV) + ' à ' + _fmtH(_gR) + _gU + ')', shape:'circle' },
+      { col:'#E53935', label:'Alerte (>' + _fmtH(_gR) + _gU + ')', shape:'circle' },
       { col:'#1D9E75', label:'Congé / Vacances', shape:'square' },
     ].map(l => `<span style="display:flex;align-items:center;gap:4px;font-size:0.65rem;color:#666;">
       <span style="width:8px;height:8px;border-radius:${l.shape==='square'?'2px':'50%'};background:${l.col};flex-shrink:0;"></span>${l.label}
@@ -9685,7 +9920,7 @@ const GLOSSAIRE_BASE = [
   {
     art: 'Sc. #4',
     titre: 'Semaine 48h',
-    def: '48h est le maximum absolu. Ne peut être dépassé.',
+    def: '48 h est le maximum sur une semaine (L3121-20). Au-delà, seulement avec une autorisation exceptionnelle de l\'inspection du travail, jusqu\'à 60 h (L3121-21).',
     ex: '🚨 Plafond Légal 🔴 Limite légale — 🚨 Limite absolue',
     mots: ["scenario", "limite légale", "élevé", "limite"],
     liens: []
@@ -10477,7 +10712,7 @@ const GLOSSAIRE_BASE = [
   {
     art: 'Sc. #103',
     titre: 'Visite reprise maladie',
-    def: 'Obligatoire après arrêt >30 jours ou AT/MP.',
+    def: 'Obligatoire après 60 jours d\'arrêt maladie, 30 jours d\'accident du travail, une maladie professionnelle ou un congé maternité (R4624-31).',
     ex: '🏥 Visite Reprise 💚 Santé — ✅ Visite reprise obligatoire',
     mots: ["scenario", "santé", "aucun", "sante"],
     liens: []
