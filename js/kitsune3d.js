@@ -22,15 +22,17 @@ function webglOk(){ try { const c = document.createElement('canvas'); return !!(
 
 function demarrer(){
   try { bulleAnimee(); } catch(e) { console.warn('[Kitsune] bulle', e); }
-  if (!webglOk()) return;
-  const img = document.getElementById('kitsune-svg'), centre = document.getElementById('kitsune-center');
-  if (!img || !centre) return;
+  const img = document.getElementById('kitsune-svg'), montrer = () => { if (img) img.style.visibility = ''; };   // le dessin est caché par la page en attendant la 3D
+  if (!webglOk()) return montrer();
+  const centre = document.getElementById('kitsune-center');
+  if (!img || !centre) return montrer();
   let D = null;
   try { D = decor3D(); } catch(e) { console.warn('[Kitsune 3D] décor', e); }
   /* Par défaut : Kitsune (l'image de son palier) marche dans le décor. FOX_3D_MODE = 'modele' : Kitsune en 3D au centre. */
   const modele = LS.get('FOX_3D_MODE') === 'modele' || !D;
   try { if (modele) renard3D(img, centre); else renardScene(img, centre, D); }
   catch(e) { console.warn('[Kitsune 3D] renard', e); img.style.opacity = ''; }
+  montrer();
 }
 
 /* ════════════════════════════ LA BULLE S'ANIME (22/12/2026) ════════════════════════════
@@ -380,7 +382,7 @@ function renardScene(img, centre, D){
   /* ── Kitsune modélisé en 3D : rendu à part (transparent), puis posé dans le décor à la place de l'image.
      L'image reste affichée tant que le modèle n'est pas pretM, s'il manque, ou si le téléphone est trop lent. ── */
   const G3 = 1.18;                                                  // un peu plus grand que le dessin (qui comptait ses ailes et ses épées dans sa hauteur)
-  const M3 = { a: null, rt: null, mesh: null, k: 0, ang: .35, salut: 0, ko: false, lent: 0, n: 640, etat: {} };
+  const M3 = { a: null, rt: null, mesh: null, k: 0, ang: .35, salut: 0, ko: false, lent: 0, n: 640, etat: {}, att: 0, vide: false, net: false };
   const force3 = LS.get('FOX_KITSUNE_3D') === 'force';
   if (LS.get('FOX_KITSUNE_3D') === '0') M3.ko = true;
   const U3 = { tex: { value: null }, uBlanc: { value: 0 }, uAlpha: { value: 0 } };
@@ -452,7 +454,7 @@ function renardScene(img, centre, D){
   let palier = palierImg(), forme = null;
   const montre = f => { forme = f; U.tex.value = f.t; U.uR.value.copy(f.r); U.uCou.value = f.rig.cou; U.uHx.value = f.rig.hx; U.uAile.value = f.rig.ail; U.uSy.value = f.rig.sy; U.uQ.value.set(f.rig.q[0], f.rig.q[1]); };
   const poser = p => { texture(p).then(montre); prepare3(p); };
-  texture(palier).then(montre); setTimeout(() => prepare3(palier), 700);                       // Fox s'affiche d'abord, la 3D arrive ensuite
+  texture(palier).then(montre); setTimeout(() => prepare3(palier), 60);
 
   /* Chemins de chaque décor (0..1 dans l'image, de gauche à droite et de haut en bas).
      balade : promenade ; avant : jusqu'au bord de l'eau (pied) ; pied → mur : balancier au-dessus de l'eau ;
@@ -665,6 +667,14 @@ function renardScene(img, centre, D){
     const lev = evo ? lisse(evo.lev) * .14 : 0;
     /* Kitsune en 3D : il se tourne vers où il va, mais reste tourné vers toi ; quand il s'éloigne sur le chemin, on le voit de dos, la cape au vent), parle avec la bouche et les mains */
     { const p = forme.p, pretM = ok3(p); M3.k = evo && evo.t > 1.2 ? (pretM ? 1 : 0) : Math.max(0, Math.min(1, M3.k + (pretM ? d : -d) * 2.5));
+      /* 26/12/2026 : on ne montre plus le dessin plat pendant le chargement, Kitsune arrive directement en 3D.
+         Le dessin reste en secours : modèle absent, téléphone trop lent, ou plus de 12 s d'attente. */
+      const charge = !pretM && !evo && !M3.ko && M3.etat[p] !== 3 && FORMES3D.includes(p) && (force3 || !(navigator.connection && navigator.connection.saveData));
+      M3.att = charge ? M3.att + d : 0; const vide = charge && M3.att < 12;
+      if (vide !== M3.vide) { M3.vide = vide; if (!cinema) BULLE.cache(vide);
+        if (!vide && pretM) { M3.net = true; M3.k = 0; const c = versPx(ec.x, ec.y + h * .5), H = h * innerHeight / 2; anneau(c, H * 1.1, 0xffe6a0);
+          for (let i = 0; i < 26; i++) { const a = rnd(0, 6.28), v = rnd(40, 170); etincelle(c, Math.cos(a) * v, Math.sin(a) * v, i % 3 ? 0xffe08a : 0xffffff, rnd(5, 12), .9); } } }
+      if (M3.k >= 1 || !pretM) M3.net = false;
       if (M3.salut > 0) M3.salut -= d;
       if (pretM) {
         const parle = humeur.parle > 0 ? Math.min(1, humeur.parle * 4) : 0;
@@ -682,13 +692,13 @@ function renardScene(img, centre, D){
           if (M3.lent > 4) { M3.lent = 0; if (M3.n > 400) { M3.n = 384; M3.rt.setSize(384, 384); } else { M3.ko = true; console.warn('[Kitsune 3D] téléphone trop lent, image gardée'); } } }
       }
       if (M3.mesh) { M3.mesh.visible = pretM && M3.k > 0; U3.uAlpha.value = M3.k; U3.uBlanc.value = U.uBlanc.value; }
-      U.uAlpha.value = 1 - M3.k; renard.visible = M3.k < 1; }
+      U.uAlpha.value = M3.vide || M3.net ? 0 : 1 - M3.k; renard.visible = U.uAlpha.value > 0; }
     if (!evo) BULLE.suivre((ec.x + 1) / 2 * innerWidth, (1 - (ec.y + saut * 2 + h * (ok3(forme.p) ? G3 * 1.05 : 1.04) + 1) / 2) * innerHeight, d);
     renard.position.set(ec.x, ec.y + saut * 2 + lev, 0); renard.scale.set(w, h, 1);
     if (evo && evo.t > 1.2 && evo.t < 5.4) U.uFlip.value = Math.cos(evo.tour) >= 0 ? Math.max(.08, Math.abs(Math.cos(evo.tour))) : -Math.max(.08, Math.abs(Math.cos(evo.tour)));
     else U.uFlip.value += ((dir > 0 ? 1 : -1) - U.uFlip.value) * Math.min(1, d * 8);
     U.uPh.value = ph; U.uMarche.value = grimpe ? .8 : G ? 0 : marche; U.uT.value = t; U.uEcrase.value = humeur.ecrase;
-    ombre.visible = !(G && G.air); ombre.position.set(ec.x, ec.y + h * .01, 0); ombre.scale.set(w * .9, h * .1, 1); ombre.material.opacity = .45 * Math.max(0, 1 - saut * 4 - lev * 5);
+    ombre.visible = !(G && G.air) && !M3.vide; ombre.position.set(ec.x, ec.y + h * .01, 0); ombre.scale.set(w * .9, h * .1, 1); ombre.material.opacity = .45 * Math.max(0, 1 - saut * 4 - lev * 5);
     /* corde et grappin */
     if (action && G) { const A = action, eh = D.ecran(A.H.u, A.H.v - .006, A.H.z), ancre = versPx(eh.x, eh.y), hp = h * innerHeight / 2, p3 = ok3(forme.p), V2 = THREE.Vector2;
       const mainDe = c => { const m = p3 && M3.a.main(forme.p, c); return m ? versPx(M3.mesh.position.x + m[0] * .5 * M3.mesh.scale.x, M3.mesh.position.y + (m[1] * .5 + .5 - M3.a.PIED) * M3.mesh.scale.y) : versPx(ec.x + w * .22 * (c === 'D' ? dir : -dir), ec.y + h * .74); };
