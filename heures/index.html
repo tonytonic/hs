@@ -273,6 +273,9 @@ input, select, textarea { font-size: 16px !important; }
 #confirmModal .cm-msg{font-size:15px;margin-bottom:20px;line-height:1.5;color:#e6e6e6}
 #confirmModal .cm-btns{display:flex;gap:10px}
 #confirmModal .cm-btns button{flex:1;margin:0;padding:11px}
+/* 26/12/2026 : sans couleur définie, l'iPhone écrit en bleu (illisible sur le bouton turquoise) */
+#confirmModal #cmOk{color:#fff;font-weight:600}
+#confirmModal #cmCancel{color:#1c1f26}
 
 /* BARRE 220H */
 .contingent-wrap{background:rgba(255,255,255,.05);border-radius:12px;padding:12px 14px;margin:10px 0}
@@ -876,7 +879,7 @@ function loadExercise(suffix){
   update();
   toast("📅 Exercice "+suffix+" chargé","info");
 }
-function openYearsPopup(){const box=document.getElementById("yearsList");if(!box)return;box.innerHTML="";const years=getExistingYears();if(!years.length)box.innerHTML="<i>Aucun exercice existant</i>";else years.forEach(y=>{const btn=document.createElement("button");btn.textContent=y+(String(y)===String(currentSuffix)?" ✓ (actif)":"");btn.style.background=String(y)===String(currentSuffix)?"var(--accent)":"";btn.onclick=()=>{if(String(y)===String(currentSuffix)){closeYearsPopup();return;}loadExercise(y);};box.appendChild(btn);});document.getElementById("popupYears").style.display="flex";}
+function openYearsPopup(){const box=document.getElementById("yearsList");if(!box)return;box.innerHTML="";const years=getExistingYears();if(!years.length)box.innerHTML="<i>Aucun exercice existant</i>";else years.forEach(y=>{const btn=document.createElement("button");btn.textContent=y+(String(y)===String(currentSuffix)?" ✓ (actif)":"");btn.style.background=String(y)===String(currentSuffix)?"var(--accent)":"";btn.style.color=String(y)===String(currentSuffix)?"#fff":"";btn.onclick=()=>{if(String(y)===String(currentSuffix)){closeYearsPopup();return;}loadExercise(y);};box.appendChild(btn);});document.getElementById("popupYears").style.display="flex";}
 function _hmToDec(hId,mId){var h=Number(document.getElementById(hId).value)||0;var m=Number(document.getElementById(mId).value)||0;if(h<0)h=0;if(m<0)m=0;return h+m/60;}
 function _decToHM(dec,hId,mId){dec=Number(dec)||0;var he=document.getElementById(hId),me=document.getElementById(mId);var tot=Math.round(dec*60);if(tot<=0){if(he)he.value='';if(me)me.value='';return;}if(he)he.value=Math.floor(tot/60);if(me)me.value=tot%60;}
 /* Congé payé en un geste : la journée entière (DAILY_WORK_HOURS) est enregistrée comme congé payé. */
