@@ -1,4 +1,4 @@
-/* SimulHeures — Kitsune et son décor en 3D (Sandbox, 14/12/2026)
+/* SimulHeures — Kitsune et son décor en 3D (14/12/2026)
    On passe le Fox 2D en 3D façon dessin animé, sans rien changer à ce que fait Fox :
    - #bg-decor (image de saison) garde son dessin mais prend du relief (carte de profondeur + parallaxe) ;
    - #kitsune-svg (image du renard) est remplacé par Kitsune en 3D, au même endroit :
@@ -14,12 +14,14 @@ import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { mergeVertices } from './vendor/BufferGeometryUtils.js';
+import { atelier, FORMES3D, HAUTEUR } from './kitsune-3d.js';   // 22/12/2026 : Kitsune modélisé en 3D (images/saga3d/kitsune-N.glb)
 
 const LS = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
 function webglOk(){ try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(e){ return false; } }
 
 function demarrer(){
+  try { bulleAnimee(); } catch(e) { console.warn('[Kitsune] bulle', e); }
   if (!webglOk()) return;
   const img = document.getElementById('kitsune-svg'), centre = document.getElementById('kitsune-center');
   if (!img || !centre) return;
@@ -30,6 +32,59 @@ function demarrer(){
   try { if (modele) renard3D(img, centre); else renardScene(img, centre, D); }
   catch(e) { console.warn('[Kitsune 3D] renard', e); img.style.opacity = ''; }
 }
+
+/* ════════════════════════════ LA BULLE S'ANIME (22/12/2026) ════════════════════════════
+   Quand le message change vraiment : la bulle rebondit et les mots arrivent un par un pendant que Kitsune parle.
+   Le vrai texte (#kitsune-bubble-text) n'est jamais modifié : on l'efface à l'œil et on joue une copie par-dessus.
+   La bulle suit Kitsune et sa pointe le vise. Mouvement réduit demandé sur le téléphone → rien ne bouge. */
+const BULLE = { el: null, suivre(){}, parler: null, cache(){} };
+function bulleAnimee(){
+  const b = document.getElementById('kitsune-bubble'), tx = document.getElementById('kitsune-bubble-text'); if (!b || !tx) return;
+  const calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const st = document.createElement('style');
+  st.textContent = `#kitsune-bubble.k3{transform:translate(calc(-50% + var(--kx,0px)),var(--ky,0px));transform-origin:var(--kq,50%) 100%;transition:opacity .35s}
+#kitsune-bubble.k3:active{transform:translate(calc(-50% + var(--kx,0px)),var(--ky,0px)) scale(.97)}
+#kitsune-bubble.k3 .bubble-tail{left:var(--kq,50%)}
+#kitsune-bubble.k3-cache{opacity:0;pointer-events:none}
+#kitsune-bubble.k3-pop{animation:k3pop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes k3pop{0%{scale:.3;opacity:0}55%{scale:1.06;opacity:1}100%{scale:1}}
+#kitsune-bubble.k3-parle #kitsune-bubble-text{opacity:0}
+#kitsune-bubble-mots{position:absolute;inset:0 -4px;pointer-events:none;color:#1a0a00;font-weight:600;line-height:1.4;text-align:center}
+#kitsune-bubble-mots i{font-style:normal;display:inline-block;opacity:0;animation:k3mot .28s ease-out forwards}
+@keyframes k3mot{from{opacity:0;transform:translateY(7px) scale(.7)}to{opacity:1;transform:none}}`;
+  document.head.appendChild(st); b.classList.add('k3'); BULLE.el = b;
+  let der = '', quand = -1e9, copie = null, fin = 0;
+  const net = () => { clearTimeout(fin); if (copie) { copie.remove(); copie = null; } b.classList.remove('k3-parle', 'k3-pop'); };
+  function jouer(){
+    const txt = (tx.textContent || '').trim(); if (!txt || txt === der) return;
+    der = txt; const now = performance.now(); net();
+    if (now - quand < 15000) return;                                       // deux messages coup sur coup : le deuxième s'affiche sans animation
+    quand = now; const n = txt.split(/\s+/).length, pas = Math.min(.11, 3.6 / n);
+    if (BULLE.parler) BULLE.parler(Math.min(4.2, n * pas + .5));
+    if (calme) return;
+    copie = tx.cloneNode(true); copie.id = 'kitsune-bubble-mots'; copie.setAttribute('aria-hidden', 'true');
+    copie.querySelectorAll('script').forEach(x => x.remove());
+    let i = 0; const T = document.createTreeWalker(copie, NodeFilter.SHOW_TEXT), L = []; while (T.nextNode()) L.push(T.currentNode);
+    L.forEach(nd => { const f = document.createDocumentFragment(); nd.textContent.split(/(\s+)/).forEach(m => { if (!m) return; if (/^\s+$/.test(m)) return f.append(' ');
+      const e = document.createElement('i'); e.textContent = m; e.style.animationDelay = (.25 + i++ * pas) + 's'; f.append(e); }); nd.replaceWith(f); });
+    const c = getComputedStyle(tx), cb = getComputedStyle(b); copie.style.fontSize = c.fontSize; copie.style.padding = cb.padding; b.appendChild(copie);
+    b.classList.add('k3-parle', 'k3-pop'); fin = setTimeout(net, (.25 + n * pas + .4) * 1000);
+  }
+  new MutationObserver(jouer).observe(tx, { childList: true, characterData: true, subtree: true });
+  BULLE.jouer = jouer; setTimeout(jouer, 900);
+  /* x, haut : tête de Kitsune en pixels d'écran. La bulle reste entière, sous le bandeau du haut. */
+  let L = 0, H = 0, base = 0, mesure = 0, gx = null, gy = 0;
+  BULLE.suivre = (x, haut, d) => {
+    if (calme || document.body.classList.contains('popup-open')) return;
+    if ((mesure -= d) <= 0) { mesure = .5; L = b.offsetWidth; H = b.offsetHeight; base = b.offsetTop; if (!L) return; }
+    const W = innerWidth, cx = Math.max(L / 2 + 8, Math.min(W - L / 2 - 8, x)), t = Math.max(HAUTMIN(), haut - H - 16);
+    if (gx === null) { gx = cx; gy = t; } const k = Math.min(1, d * 5); gx += (cx - gx) * k; gy += (t - gy) * k;
+    b.style.setProperty('--kx', (gx - W / 2).toFixed(1) + 'px'); b.style.setProperty('--ky', (gy - base + Math.sin(performance.now() / 700) * 2.5).toFixed(1) + 'px');
+    b.style.setProperty('--kq', Math.max(22, Math.min(L - 22, x - gx + L / 2)).toFixed(1) + 'px');
+  };
+  BULLE.cache = v => b.classList.toggle('k3-cache', !!v);
+}
+const HAUTMIN = () => { const e = document.getElementById('hud-xp'); return (HAUTMIN.v = HAUTMIN.v && Math.random() > .02 ? HAUTMIN.v : (e ? Math.max(100, e.getBoundingClientRect().bottom + 22) : 120)); };
 
 /* ════════════════════════════ Utilitaires ════════════════════════════ */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -144,7 +199,7 @@ function decor3D(){
 
   let t0 = performance.now(), acc = 0, prec = t0;
   function boucle(now){
-    requestAnimationFrame(boucle);
+    requestAnimationFrame(boucle); if (window.kitsuneCinema) return;   // la cinématique d'évolution passe devant : la scène attend
     acc += (now - prec) / 1000; prec = now;
     if (acc < 1 / 30) return; const d = Math.min(acc, .1); acc = 0;
     if (document.hidden || !pret) return;
@@ -168,7 +223,7 @@ function decor3D(){
     const cm = U.uCam.value;
     return { x: (.5 + (bx - cm.x) * cm.z / U.uCover.value.x) * 2 - 1, y: (.5 + (by - cm.y) * cm.z / U.uCover.value.y) * 2 - 1, s: s * cm.z }; };
   animerDecor({ scene, hooks, profondeur, ecran, U, src: () => bg.getAttribute('src') });
-  return { scene, hooks, profondeur, ecran, pret: () => pret, U, src: () => bg.getAttribute('src') };
+  return { r, scene, hooks, profondeur, ecran, pret: () => pret, U, src: () => bg.getAttribute('src') };
 }
 
 /* ════════════════════════════ LE DÉCOR S'ANIME ════════════════════════════
@@ -233,7 +288,7 @@ function animerDecor(D){
 }
 
 /* ════════════════════════════ KITSUNE QUI MARCHE DANS LE DÉCOR ════════════════════════════
-   Kitsune = l'image de son palier (foxplayer.PNG … foxplayer-10.PNG, comme le Fox 2D), posée dans le décor
+   Kitsune = l'image de son palier (foxplayer.webp … foxplayer-10.webp, comme le Fox 2D), posée dans le décor
    en relief. L'image est découpée en petits carrés et déformée pour l'animer :
    - tête qui tourne, hoche et regarde autour (pivot au cou, réglé pour chaque palier) ;
    - ailes de feu qui battent (paliers 5 et 10), épées/bâton/livre qui se balancent (autres paliers) ;
@@ -244,9 +299,14 @@ function animerDecor(D){
 function renardScene(img, centre, D){
   img.style.opacity = '0';
   new MutationObserver(() => { if (img.style.opacity !== '0') img.style.opacity = '0'; }).observe(img, { attributes: true, attributeFilter: ['style'] });
-  const urlPalier = p => new URL(p <= 1 ? 'foxplayer.PNG' : `foxplayer-${p}.PNG`, new URL('../images/', location.href)).href;
-  const palierImg = () => { const t = parseInt(img.getAttribute('data-tier') || '0', 10); if (t >= 1) return Math.min(10, t);
-    const m = (img.getAttribute('src') || '').match(/foxplayer-(\d+)/); return m ? +m[1] : 1; };
+  const urlPalier = p => new URL(p <= 1 ? 'foxplayer.webp' : `foxplayer-${p}.webp`, new URL('../images/', location.href)).href;
+  /* galerie de test de la Sandbox (js/saga-demo.js) : montre une forme au choix, le temps de cet onglet, sans rien enregistrer */
+  const essai = (() => { try { return Math.min(10, parseInt(sessionStorage.getItem('FOX_TEST_FORME') || '0', 10) || 0); } catch(e){ return 0; } })();
+  const palierImg = () => { if (essai) return essai; const t = parseInt(img.getAttribute('data-tier') || '0', 10); if (t >= 1) return Math.min(10, t);
+    /* Fox n'a pas encore calculé le niveau : la dernière forme vue ici, sinon le niveau enregistré (jamais la forme 1 par défaut) */
+    const vu = parseInt(LS.get('FOX_3D_PALIER') || '0', 10); if (vu >= 1) return Math.min(10, vu);
+    const m = (img.getAttribute('src') || '').match(/foxplayer-(\d+)/); if (m) return +m[1];
+    const l = (window._fox_pre && +window._fox_pre.lvl) || parseInt(LS.get('rpg_level') || '1', 10) || 1; return Math.min(10, Math.ceil(Math.min(l, 50) / 5)) || 1; };
   const ASP = () => innerHeight / innerWidth;
 
   /* Réglages de l'animation pour chaque image (repères dans l'image recadrée : x -0,5..0,5, y 0 = pieds .. 1 = haut)
@@ -317,6 +377,40 @@ function renardScene(img, centre, D){
       #include <colorspace_fragment>
       }` });
   const renard = new THREE.Mesh(geo, mat); renard.renderOrder = 5; D.scene.add(renard);
+  /* ── Kitsune modélisé en 3D : rendu à part (transparent), puis posé dans le décor à la place de l'image.
+     L'image reste affichée tant que le modèle n'est pas pretM, s'il manque, ou si le téléphone est trop lent. ── */
+  const G3 = 1.18;                                                  // un peu plus grand que le dessin (qui comptait ses ailes et ses épées dans sa hauteur)
+  const M3 = { a: null, rt: null, mesh: null, k: 0, ang: .35, salut: 0, ko: false, lent: 0, n: 640, etat: {} };
+  const force3 = LS.get('FOX_KITSUNE_3D') === 'force';
+  if (LS.get('FOX_KITSUNE_3D') === '0') M3.ko = true;
+  const U3 = { tex: { value: null }, uBlanc: { value: 0 }, uAlpha: { value: 0 } };
+  const ok3 = p => !M3.ko && M3.etat[p] === 2;
+  const LUM = { 'fox-bg-noel': { c: 0xffe2b8, i: 1.9, k: 0x8fb4ff, j: 1.0, e: .55 }, 'fox-bg-4': { c: 0xffdcae, i: 2, k: 0xffc48a, j: 1.4, e: .58 } }, LUM0 = { c: 0xfff0d8, i: 2, k: 0xffe2b0, j: 1.3, e: .62 };
+  function prepare3(p){                                              // charge le modèle du palier (une seule fois), sans bloquer Fox
+    if (M3.ko || M3.etat[p] || !FORMES3D.includes(p) || (navigator.connection && navigator.connection.saveData && !force3)) return Promise.resolve();
+    M3.etat[p] = 1;
+    return (async () => { try {
+      if (!M3.a) { M3.a = atelier(D.r); M3.rt = new THREE.WebGLRenderTarget(M3.n, M3.n, { type: THREE.HalfFloatType, samples: 4 }); U3.tex.value = M3.rt.texture;
+        const g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5 - M3.a.PIED, 0);
+        M3.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U3, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: `uniform sampler2D tex; uniform float uBlanc, uAlpha; varying vec2 vUv;
+            vec3 neutre(vec3 c){ float x = min(c.r, min(c.g, c.b)), o = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c;
+              float d = 0.24, n = 1.0 - d * d / (p + d - 0.76); c *= n / p; float g = 1.0 - 1.0 / (0.15 * (p - n) + 1.0); return mix(c, vec3(n), g); }
+            void main(){ vec4 t = texture2D(tex, vUv); if (t.a < 0.004) discard; vec3 c = mix(neutre(max(t.rgb / t.a, 0.0)), vec3(1.0), uBlanc);
+              gl_FragColor = vec4(c, 1.0);
+              #include <colorspace_fragment>
+              gl_FragColor = vec4(gl_FragColor.rgb * t.a * uAlpha, t.a * uAlpha); }` }));
+        M3.mesh.renderOrder = 5; M3.mesh.visible = false; D.scene.add(M3.mesh); }
+      await M3.a.charger(p, new URL(`../images/saga3d/kitsune-${p}.glb`, location.href).href);
+      await M3.a.chauffer(p); M3.etat[p] = 2;
+    } catch(e) { console.warn('[Kitsune 3D] modèle indisponible, image gardée', p, e); M3.etat[p] = 3; } })();
+  }
+  function rendre3(p, q){
+    const R = D.r, a0 = R.getClearAlpha(), c0 = R.getClearColor(new THREE.Color()), n = ((D.src() || '').split('/').pop() || '').replace(/\.[a-z]+(\?.*)?$/i, '').toLowerCase();
+    if (!M3.a.preparer(p, q)) return false;
+    M3.a.eclairer(LUM[n] || LUM0); R.setRenderTarget(M3.rt); R.setClearColor(0x000000, 0); R.clear(); R.render(M3.a.scene, M3.a.cam); R.setRenderTarget(null); R.setClearColor(c0, a0); return true;
+  }
   const ombre = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: haloTex(), color: 0x000000, transparent: true, opacity: .45, depthTest: false, depthWrite: false }));
   ombre.renderOrder = 4; D.scene.add(ombre);
 
@@ -324,18 +418,26 @@ function renardScene(img, centre, D){
   const px = new THREE.Group(); D.scene.add(px);
   const majPx = () => px.scale.set(2 / innerWidth, 2 / innerHeight, 1); majPx(); addEventListener('resize', majPx);
   const versPx = (x, y) => new THREE.Vector2(x * innerWidth / 2, y * innerHeight / 2);
-  const corde = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xe2bf86, transparent: true, depthTest: false, depthWrite: false }));
-  corde.renderOrder = 6; corde.visible = false; px.add(corde);
+  const NC = 26, cordeTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#d9b077'; x.fillRect(0, 0, 32, 16);
+    x.strokeStyle = '#7a4f22'; x.lineWidth = 4; for (let i = -1; i < 3; i++) { x.beginPath(); x.moveTo(i * 16, 16); x.lineTo(i * 16 + 14, 0); x.stroke(); } x.fillStyle = 'rgba(255,244,214,.55)'; x.fillRect(0, 3, 32, 4); x.fillStyle = 'rgba(50,26,8,.55)'; x.fillRect(0, 0, 32, 2); x.fillRect(0, 14, 32, 2);
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const cordeGeo = new THREE.BufferGeometry(); cordeGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NC * 6), 3)); cordeGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(NC * 4), 2));
+  { const ix = []; for (let i = 0; i < NC - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); cordeGeo.setIndex(ix); }
+  const corde = new THREE.Mesh(cordeGeo, new THREE.MeshBasicMaterial({ map: cordeTex, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false }));
+  corde.frustumCulled = false; corde.renderOrder = 6; corde.visible = false; px.add(corde);
   const crochetTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-    x.strokeStyle = '#d7dde6'; x.lineCap = 'round'; x.lineWidth = 7; x.beginPath(); x.moveTo(32, 60); x.lineTo(32, 18); x.stroke();
-    x.lineWidth = 6; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(32, 22); x.quadraticCurveTo(32 + 22 * s, 22, 32 + 20 * s, 6); x.stroke(); }
-    x.beginPath(); x.moveTo(32, 22); x.lineTo(32, 4); x.stroke();
+    x.lineCap = 'round'; for (const [coul, plus] of [['#141a24', 7], ['#aab6c8', 0]]) { x.strokeStyle = coul; x.lineWidth = 7 + plus; x.beginPath(); x.moveTo(32, 56); x.lineTo(32, 10); x.stroke();
+      x.lineWidth = 6 + plus; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(32, 28); x.quadraticCurveTo(32 + 23 * s, 28, 32 + 20 * s, 9); x.stroke(); } }
     x.strokeStyle = '#7d8796'; x.lineWidth = 3; x.beginPath(); x.arc(32, 58, 5, 0, 6.3); x.stroke();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const crochet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crochetTex, transparent: true, depthTest: false, depthWrite: false }));
   crochet.renderOrder = 7; crochet.visible = false; px.add(crochet);
-  function tracerCorde(a, b, ep){ const d = b.clone().sub(a), L = d.length(); corde.visible = L > 1; corde.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
-    corde.scale.set(L, ep, 1); corde.rotation.z = Math.atan2(d.y, d.x); }
+  /* une vraie corde tressée qui suit une courbe : L = liste de points (pixels), ep = épaisseur */
+  function tracerCorde(L, ep){ const p = cordeGeo.attributes.position, u = cordeGeo.attributes.uv; let tot = 0; const cum = [0]; for (let i = 1; i < L.length; i++) cum.push(tot += Math.hypot(L[i].x - L[i - 1].x, L[i].y - L[i - 1].y));
+    corde.visible = tot > 2; if (!corde.visible) return; const Q = []; for (let i = 0, j = 0; i < NC; i++) { const s = tot * i / (NC - 1); while (j < L.length - 2 && cum[j + 1] < s) j++; const k = (s - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j]); Q.push([L[j].x + (L[j + 1].x - L[j].x) * k, L[j].y + (L[j + 1].y - L[j].y) * k]); }
+    for (let i = 0; i < NC; i++) { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(NC - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * ep / 2, ny = dx / l * ep / 2;
+      p.setXYZ(i * 2, Q[i][0] + nx, Q[i][1] + ny, 0); p.setXYZ(i * 2 + 1, Q[i][0] - nx, Q[i][1] - ny, 0); const s = tot * i / (NC - 1) / (ep * 2.2); u.setXY(i * 2, s, 1); u.setXY(i * 2 + 1, s, 0); }
+    p.needsUpdate = u.needsUpdate = true; }
   const anneauTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     const g = x.createRadialGradient(64, 64, 40, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(255,240,190,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
@@ -349,32 +451,33 @@ function renardScene(img, centre, D){
 
   let palier = palierImg(), forme = null;
   const montre = f => { forme = f; U.tex.value = f.t; U.uR.value.copy(f.r); U.uCou.value = f.rig.cou; U.uHx.value = f.rig.hx; U.uAile.value = f.rig.ail; U.uSy.value = f.rig.sy; U.uQ.value.set(f.rig.q[0], f.rig.q[1]); };
-  const poser = p => texture(p).then(montre);
-  poser(palier);
+  const poser = p => { texture(p).then(montre); prepare3(p); };
+  texture(palier).then(montre); setTimeout(() => prepare3(palier), 700);                       // Fox s'affiche d'abord, la 3D arrive ensuite
 
   /* Chemins de chaque décor (0..1 dans l'image, de gauche à droite et de haut en bas).
-     balade : promenade ; avant : jusqu'au pied de la falaise ; pied → haut : grappin ; apres : jusqu'au château. */
+     balade : promenade ; avant : jusqu'au bord de l'eau (pied) ; pied → mur : balancier au-dessus de l'eau ;
+     mur → haut : escalade de la paroi entre les cascades ; apres : jusqu'au château. */
   const CHEMINS = {
     'fox-bg-noel': { balade: [[.42, .80], [.60, .78], [.52, .72], [.40, .76], [.58, .70], [.47, .83], [.64, .82], [.36, .82]],
-                     avant: [[.56, .72], [.60, .65]], pied: [.61, .615], haut: [.72, .355], apres: [[.72, .30]] },   // grappin lancé du bord du lac jusqu'en haut de la falaise : il traverse au-dessus de l'eau, accroché à la corde
+                     avant: [[.56, .72], [.58, .65]], pied: [.585, .615], mur: [.555, .452], haut: [.545, .337], apres: [[.62, .325], [.71, .305]] },
     'fox-bg':      { balade: [[.42, .80], [.58, .78], [.50, .70], [.38, .74], [.56, .66], [.46, .84], [.62, .82]],
-                     avant: [[.52, .64], [.55, .56], [.62, .51]], pied: [.70, .44], haut: [.70, .32], apres: [[.68, .27]] },
+                     avant: [[.52, .64]], pied: [.575, .582], mur: [.545, .428], haut: [.54, .336], apres: [[.62, .322], [.67, .29]] },
     'fox-bg-2':    { balade: [[.42, .82], [.56, .76], [.50, .70], [.62, .66], [.46, .86], [.66, .80]],
-                     avant: [[.56, .66], [.62, .60], [.70, .55], [.78, .48]], pied: [.78, .45], haut: [.76, .35], apres: [[.73, .29]] },
+                     avant: [[.55, .67]], pied: [.565, .618], mur: [.525, .468], haut: [.53, .380], apres: [[.61, .366], [.665, .335]] },
     'fox-bg-3':    { balade: [[.42, .82], [.56, .76], [.48, .70], [.60, .66], [.44, .86], [.64, .80]],
                      avant: [[.52, .64], [.58, .57], [.64, .52]], apres: [[.70, .48]] },
     'fox-bg-4':    { balade: [[.42, .82], [.56, .76], [.50, .70], [.38, .76], [.58, .66], [.46, .86], [.64, .80]],
-                     avant: [[.56, .64], [.62, .57], [.68, .48]], pied: [.74, .42], haut: [.74, .31], apres: [[.73, .26]] },
+                     avant: [[.53, .66]], pied: [.555, .608], mur: [.535, .470], haut: [.535, .377], apres: [[.61, .365], [.665, .325]] },
   };
   const chemin = () => { const n = ((D.src() || '').split('/').pop() || '').split('?')[0].replace(/\.[a-z]+$/i, '').toLowerCase(); return CHEMINS[n] || CHEMINS['fox-bg']; };
   const P = (a, x = {}) => Object.assign({ u: a[0], v: a[1] }, x);
   const pos = { u: .5, v: .8 }; let cible = null, attente = 1.5, dir = 1, vitesse = .055, file = [], balades = 0, action = null, visite = 0;
   function voyage(){
     const c = chemin(), aller = c.avant.map(a => P(a)), retour = [];
-    if (c.pied) { aller.push(P(c.pied, { grappin: 'monte', vers: c.haut })); }
+    if (c.pied) { aller.push(P(c.pied, { grappin: 'monte', mur: c.mur, vers: c.haut })); }
     c.apres.forEach((a, i) => aller.push(P(a, i === c.apres.length - 1 ? { pause: rnd(9, 14), chateau: true } : {})));
     c.apres.slice(0, -1).reverse().forEach(a => retour.push(P(a)));
-    if (c.pied) retour.push(P(c.haut, { grappin: 'descend', vers: c.pied }));
+    if (c.pied) retour.push(P(c.haut, { grappin: 'descend', mur: c.mur, vers: c.pied }));
     c.avant.slice().reverse().forEach(a => retour.push(P(a)));
     retour.push(P(c.balade[0], { pause: rnd(3, 6) }));
     /* on part de l'étape du trajet la plus proche (pas de retour en arrière) */
@@ -389,26 +492,20 @@ function renardScene(img, centre, D){
   /* zone cliquable qui suit Kitsune (ouvre la popup Fox comme avant) */
   const zone = document.createElement('div');
   zone.style.cssText = 'position:fixed;z-index:5;cursor:pointer;-webkit-tap-highlight-color:transparent';
-  zone.addEventListener('click', () => { humeur.saut = 1; try { centre.click(); } catch(e){} });
+  zone.addEventListener('click', () => { humeur.saut = 1; M3.salut = 1.6; try { centre.click(); } catch(e){} });
   document.body.appendChild(zone);
   const indice = document.getElementById('kitsune-tap-hint');
   if (indice) { zone.appendChild(indice); indice.style.cssText += ';position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;margin:0'; }
 
   /* Fox réécrit la bulle et l'XP toutes les 5 s même quand rien ne change : on ne réagit qu'à un vrai changement. */
-  const bulle = document.getElementById('kitsune-bubble-text');
-  let derniereBulle = bulle ? (bulle.textContent || '').trim() : '', dernierePause = 0;
-  if (bulle) new MutationObserver(() => { const txt = (bulle.textContent || '').trim();
-      if (!txt || txt === derniereBulle) return; derniereBulle = txt;
-      const now = performance.now(); if (now - dernierePause < 15000) return; dernierePause = now;
-      humeur.parle = Math.min(3, Math.max(1.2, txt.length * .025)); })
-    .observe(bulle, { childList: true, characterData: true, subtree: true });
+  BULLE.parler = sec => { humeur.parle = sec; };
   const hudXp = document.getElementById('hud-xp'), xpDe = () => parseFloat((hudXp.textContent || '').replace(/[^\d.]/g, '')) || 0;
   let dernierXp = hudXp ? xpDe() : 0;
   if (hudXp) new MutationObserver(() => { const x = xpDe(); if (x > dernierXp) humeur.saut = 1; dernierXp = x; }).observe(hudXp, { childList: true, characterData: true, subtree: true });
 
   /* ── évolution (comme un Pokémon) : il s'élève, tourbillonne entre l'ancienne et la nouvelle forme, éclat de lumière ── */
   const evoTxt = document.createElement('div');
-  evoTxt.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:9000;background:rgba(255,255,255,.96);color:#1d1d2b;border:3px solid #2b3a78;border-radius:14px;padding:12px 16px;font:700 15px system-ui,sans-serif;text-align:center;display:none;max-width:84vw;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+  evoTxt.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:9000;background:rgba(255,255,255,.96);color:#1d1d2b;border:3px solid #2b3a78;border-radius:14px;padding:12px 16px;font:700 15px system-ui,sans-serif;text-align:center;display:none;max-width:84vw;box-shadow:0 8px 30px rgba(0,0,0,.35)';
   const voile = document.createElement('div');
   voile.style.cssText = 'position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,0) 0,rgba(6,8,24,.75) 70%);opacity:0;transition:opacity .6s';
   const flash = document.createElement('div');
@@ -416,9 +513,10 @@ function renardScene(img, centre, D){
   document.body.append(voile, flash, evoTxt);
   let evo = null;
   async function evoluer(de, a){
-    const [fa, fn] = await Promise.all([texture(de), texture(a)]);
+    const [fa, fn] = await Promise.all([texture(de), texture(a), Promise.race([Promise.all([prepare3(de), prepare3(a)]), new Promise(k => setTimeout(k, 6000))])]);
+    BULLE.cache(true);
     evo = { t: 0, fa, fn, a, lev: 0, tour: 0 }; cible = null; file = []; action = null; corde.visible = crochet.visible = false;
-    voile.style.opacity = '1'; evoTxt.style.display = 'block'; evoTxt.innerHTML = 'Quoi ? <b>Kitsune</b> évolue !';
+    voile.style.opacity = '1'; evoTxt.style.display = 'block'; evoTxt.innerHTML = 'Quoi ? <b>Kitsune</b> évolue\u00a0!';
   }
   const NOMS = FORMES.map(f => f.nom);
   function majEvo(d, centrePx, hPx){
@@ -437,13 +535,23 @@ function renardScene(img, centre, D){
       for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), v = rnd(120, 420); etincelle(centrePx, Math.cos(a) * v, Math.sin(a) * v, i % 3 ? 0xffe08a : 0xffffff, rnd(6, 16), 1.4); }
       evoTxt.innerHTML = `Félicitations ! Kitsune est devenu<br><b style="color:#e8601c">${NOMS[evo.a - 1] || 'Kitsune'}</b> !`; }
     else if (t < 6.8) U.uBlanc.value = Math.max(0, 1 - (t - 5.4) / 1.2);
-    else if (t > 9.5) { U.uBlanc.value = 0; voile.style.opacity = '0'; evoTxt.style.display = 'none'; evo = null; humeur.saut = 1; attente = 2; }
+    else if (t > 9.5) { U.uBlanc.value = 0; voile.style.opacity = '0'; evoTxt.style.display = 'none'; evo = null; humeur.saut = 1; attente = 2; M3.salut = 2; BULLE.cache(false); if (M3.a) M3.a.liberer([palier]); for (const k in M3.etat) if (+k !== palier && M3.etat[k] === 2) delete M3.etat[k]; }
   }
   window.kitsune3dEvoluer = (de, a) => { if (!evo) evoluer(de || Math.max(1, palier - 1), a || palier); };
+  /* 25/12/2026 : à l'ouverture de Fox, la cinématique propre à la nouvelle forme (js/saga-evolution.js) ; sinon l'animation d'ici */
+  let cinema = false;
+  function lancerEvo(de, a, essaiCine){
+    const c = window.kitsuneCinematique; if (!c) return evoluer(de, a);
+    cinema = true; BULLE.cache(true);
+    c(de, a, essaiCine).then(ok => { cinema = false; if (!ok) return evoluer(de, a); poser(a); BULLE.cache(false); humeur.saut = 1; attente = 2; M3.salut = 2; }, () => { cinema = false; evoluer(de, a); });
+  }
   function verifierPalier(){
-    if (evo || !img.hasAttribute('data-tier')) return;
+    if (essai) { if (!verifierPalier.fait) { verifierPalier.fait = 1; if (essai > 1) { palier = essai; poser(essai - 1); setTimeout(() => lancerEvo(essai - 1, essai, true), 2500); } } return; }
+    if (evo || cinema || !img.hasAttribute('data-tier')) return;
     const p = palierImg(), vu = parseInt(LS.get('FOX_3D_PALIER') || '0', 10) || 0;
-    if (vu && p > vu) { const de = vu; palier = p; LS.set('FOX_3D_PALIER', String(p)); poser(de); setTimeout(() => evoluer(de, p), 900); return; }
+    /* au chargement, Fox annonce parfois « niveau 1 » un court instant : une forme plus basse n'est crue que si elle dure */
+    if (vu && p < vu && !essai) { if (verifierPalier.bas !== p) { verifierPalier.bas = p; clearTimeout(verifierPalier.att); verifierPalier.att = setTimeout(() => { verifierPalier.sur = p; verifierPalier(); }, 6000); return; } if (verifierPalier.sur !== p) return; } else { clearTimeout(verifierPalier.att); verifierPalier.bas = verifierPalier.sur = 0; }
+    if (vu && p > vu) { const de = vu; palier = p; LS.set('FOX_3D_PALIER', String(p)); poser(de); cinema = true; setTimeout(() => lancerEvo(de, p), 900); return; }
     if (p !== palier) { palier = p; poser(p); }
     if (p !== vu) LS.set('FOX_3D_PALIER', String(p));
   }
@@ -451,41 +559,70 @@ function renardScene(img, centre, D){
   verifierPalier();
 
   /* ── grappin : il lance le crochet en haut de la falaise, grimpe à la corde (ou redescend en rappel) ── */
-  function grappin(de, vers, monte){ const L = Math.hypot(vers[0] - de.u, vers[1] - de.v);
-    action = { t: 0, de: { u: de.u, v: de.v }, a: { u: vers[0], v: vers[1] }, monte, dureeG: (monte ? 2.4 : 1.4) + L * 9,
-               zde: D.profondeur(de.u, de.v), za: D.profondeur(vers[0], vers[1]) }; }
-  const lisse = x => x * x * (3 - 2 * x);
+  const lisse = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  function grappin(de, mur, vers, monte){ const h = monte ? vers : [de.u, de.v], b = monte ? [de.u, de.v] : vers, pt = q => ({ u: q[0], v: q[1], z: D.profondeur(q[0], q[1]) });
+    action = { t: 0, monte, B: pt(b), M: pt(mur), H: pt(h), z: 0, vu: {} };
+    /* le pied, le mur et le sommet restent à des profondeurs qui se suivent, même si l'image a un objet à cet endroit */
+    const cov = D.U.uCover.value; action.sous = Math.min(.6, (.10 * G3 * cov.y / 2 * .80) / Math.max(.02, action.M.v - action.H.v));   // fraction de la paroi qu'occupe son corps : il s'accroche sous le bord
+    action.M.z = Math.min(action.M.z, action.B.z); action.H.z = Math.min(action.H.z, action.M.z); action.z = monte ? action.B.z : action.H.z; }
+  /* début de chaque temps, en secondes */
+  const TM = { face: 0, lasso: .5, lance: 1.7, croche: 2.2, saute: 2.75, mur: 4.05, tire: .52, n: 5 }; TM.haut = TM.mur + .25 + TM.n * TM.tire; TM.pose = TM.haut + .85; TM.fin = TM.pose + 1.0;
+  const TD = { face: 0, part: .75, bond: .74, n: 3 }; TD.mur = TD.part + TD.n * TD.bond; TD.saute = TD.mur + .3; TD.sol = TD.saute + 1.3; TD.fin = TD.sol + .9;
+  const entre2 = (a, b, k) => { pos.u = a.u + (b.u - a.u) * k; pos.v = a.v + (b.v - a.v) * k; action.z = a.z + (b.z - a.z) * k; };
+  const poussiere = (n, f = 1) => { action.nuage = { n, f }; };
+  const une = (A, nom, f) => { if (!A.vu[nom]) { A.vu[nom] = 1; f(); } };
+  /* renvoie la pose et la corde du moment, et déplace Kitsune ; null quand c'est fini */
+  function joueGrappin(A, t){
+    const T = A.t, cote = A.M.u >= A.B.u ? 1 : -1, dos = cote * (Math.PI - .5), g = { tour: dos, vent: .5, vise: 0, corde: null };
+    if (A.monte) { const X = TM;
+      if (T < X.saute) { entre2(A.B, A.M, 0); const k = part(T, X.lasso, X.lance);
+        g.vise = .30 * lisse(part(T, X.lasso + .5, X.lance + .2));
+        if (T < X.lance) { A.ang = 5 * k + 11 * k * k; g.lasso = { g: lisse(part(T, X.lasso - .3, X.lasso + .15)), a: A.ang }; g.plie = .12 * lisse(k); g.vent = .4 + .5 * k; if (T > X.lasso - .1) g.mode = 'lasso'; }
+        else if (T < X.croche) { g.att = { k: .3 + .5 * part(T, X.lance, X.croche), cote: 'D' }; g.mode = 'vol'; g.k = part(T, X.lance, X.croche); }
+        else { une(A, 'croche', () => { A.eclat = 1; }); const q = part(T, X.croche, X.saute); g.mode = 'tendu'; g.mou = 1 - lisse(q * 1.6); g.corde = { g: lisse(q * 2), ph: 0 }; g.elan = .15; g.plie = .5 * Math.sin(Math.PI * part(q, .25, 1)); g.pieds = 1 - lisse(q * 2); } }
+      else if (T < X.mur) { const k = part(T, X.saute, X.mur), e = lisse(k); entre2(A.B, A.M, e); pos.v -= .030 * Math.sin(Math.PI * k) * (1 - .4 * k);   // balancier : il s'envole, passe au-dessus de l'eau, arrive les pieds en avant
+        if (k < .05) une(A, 'saut', () => poussiere(9)); g.mode = 'tendu'; g.corde = { g: 1, ph: 0 }; g.elan = lisse(k * 2.2); g.roule = cote * (.10 - .62 * Math.sin(Math.PI * Math.min(1, k * 1.05)) * Math.cos(Math.PI * k * .9)) ; g.pivot = 1.05; g.vent = 1.5; g.air = 1; g.vise = .12; }
+      else if (T < X.haut) { une(A, 'mur', () => { poussiere(14, 1.2); A.choc = 1; }); const x = Math.max(0, T - X.mur - .25) / X.tire, n = Math.min(X.n - 1, Math.floor(x)), f = Math.min(1, x - n), k = (n + lisse(Math.min(1, f / .72))) / X.n;   // une traction, un temps d'arrêt, une traction…
+        entre2(A.M, A.H, k * (1 - A.sous)); g.mode = 'tendu'; g.corde = { g: 1, ph: (n + lisse(f)) * Math.PI + Math.PI / 2 }; g.elan = Math.max(0, 1 - (T - X.mur) * 3); g.roule = Math.sin((n + lisse(f)) * Math.PI) * .10 + Math.sin(t * 2.3) * .03; g.pivot = 1.05; g.vent = .75; g.air = 1; g.vise = .10;
+        if (f > .1 && x > 0) une(A, 'pas' + n, () => poussiere(4, .7)); if (n >= 3 && g.pieds === undefined) g.pieds = 0; }
+      else if (T < X.pose) { const k = part(T, X.haut, X.pose), s0 = 1 - A.sous, a = { u: A.M.u + (A.H.u - A.M.u) * s0, v: A.M.v + (A.H.v - A.M.v) * s0, z: A.H.z }; entre2(a, A.H, lisse(k)); pos.v -= .045 * Math.sin(Math.PI * Math.pow(k, 1.25));   // il se hisse et passe le bord en salto
+        g.corde = { g: 1 - lisse(k * 3), ph: Math.PI / 2 }; g.mode = k < .22 ? 'tendu' : 'pose'; g.salto = 2 * Math.PI * lisse(part(k, .12, .92)); g.plie = .75 * Math.sin(Math.PI * k); g.tour = dos; g.vent = 1.6; g.air = 1; g.vise = 0; }
+      else { une(A, 'pose', () => { poussiere(16, 1.2); humeur.ecrase = 1; M3.salut = 1.5; }); entre2(A.H, A.H, 0); const k = part(T, X.pose, X.fin); g.tour = cote * -.25; g.plie = .7 * Math.exp(-(T - X.pose) * 7); g.mode = k < .5 ? 'retour' : 'range'; g.k = lisse(k * 2); g.vent = .6; }
+      if (T >= X.fin) return null; }
+    else { const X = TD;
+      if (T < X.part) { entre2(A.H, A.H, 0); const k = part(T, .1, X.part); g.mode = 'pose'; g.corde = { g: lisse(k * 1.5), ph: Math.PI / 2 }; g.elan = lisse(k * 2 - 1); g.plie = .45 * lisse(k); g.pieds = 1 - k; une(A, 'croche', () => { A.eclat = 1; }); if (k > .3) g.mode = 'tendu'; }
+      else if (T < X.mur) { const x = (T - X.part) / X.bond, n = Math.min(X.n - 1, Math.floor(x)), f = Math.min(1, x - n), e = n + (f < .16 ? 0 : lisse((f - .16) / .84)); entre2(A.H, A.M, e / X.n);          // rappel : il pousse sur la roche, s'écarte, retombe plus bas
+        const ec = Math.sin(Math.PI * part(f, .1, 1)); A.z += .05 * ec; pos.u += cote * -.016 * ec; g.mode = 'tendu'; g.corde = { g: 1, ph: Math.PI / 2 }; g.elan = 1 - .5 * ec; g.plie = f < .16 ? .5 : 0; g.roule = cote * .22 * ec; g.pivot = 1.05; g.vent = .5 + 1.2 * ec; g.air = 1; if (n < 9) une(A, 'b' + n, () => poussiere(9)); }
+      else if (T < X.saute) { une(A, 'mur', () => poussiere(9)); entre2(A.M, A.M, 0); g.mode = 'tendu'; g.corde = { g: 1, ph: Math.PI / 2 }; g.elan = 1; g.plie = .5 * part(T, X.mur, X.saute); g.air = 1; g.tour = -cote * .6; }
+      else if (T < X.sol) { const k = part(T, X.saute, X.sol); entre2(A.M, A.B, lisse(k)); pos.v -= .034 * Math.sin(Math.PI * k); g.mode = k < .82 ? 'tendu' : 'lache'; g.corde = { g: 1 - lisse(part(k, .8, 1)), ph: Math.PI / 2 }; g.elan = lisse(k * 2.5); g.roule = -cote * (.10 - .55 * Math.sin(Math.PI * Math.min(1, k * 1.05)) * Math.cos(Math.PI * k * .9)); g.pivot = 1.05; g.vent = 1.5; g.air = 1; g.tour = -cote * .6; }
+      else { une(A, 'sol', () => { poussiere(16, 1.2); humeur.ecrase = 1; M3.salut = 1.2; }); entre2(A.B, A.B, 0); const k = part(T, X.sol, X.fin); g.tour = -cote * .25; g.plie = .7 * Math.exp(-(T - X.sol) * 7); g.mode = k < .7 ? 'retour' : 'range'; g.k = lisse(k / .7); g.vent = .6; }
+      if (T >= X.fin) return null; }
+    return g; }
 
+  let gros = 0;
   let ph = 0, marche = 0, regard = 0, regardC = 0, regardT = 2, zLisse = -1;
   D.hooks.push((t, d) => {
     if (!forme) { renard.visible = ombre.visible = false; zone.style.display = 'none'; return; }
     renard.visible = ombre.visible = true; zone.style.display = '';
     if (humeur.parle > 0) humeur.parle -= d;
-    let bouge = false, grimpe = 0, penche = 0, lanceur = null;
+    let bouge = false, grimpe = 0, penche = 0, G = null;
     const enVisite = !cible && attente > 0 && visite > 0;
     if (visite > 0) visite -= d;
     /* comportement */
     if (action) {
-      const A = action; A.t += d;
-      const tCorde = A.monte ? 1.4 : .3, fin = tCorde + A.dureeG;
-      dir = A.a.u >= A.de.u ? 1 : -1;
-      if (A.monte && A.t < .5) { penche = -.12 * lisse(A.t / .5) * dir; }                        // prend son élan
-      else if (A.t < tCorde) { penche = .1 * dir; lanceur = A.monte ? lisse((A.t - .5) / .9) : 1; }   // lance le crochet
-      else if (A.t < fin) { const k = lisse((A.t - tCorde) / A.dureeG); pos.u = A.de.u + (A.a.u - A.de.u) * k; pos.v = A.de.v + (A.a.v - A.de.v) * k;
-        grimpe = 1; bouge = true; lanceur = 1; }
-      else if (A.t < fin + .5) { lanceur = 1; A.rentre = (A.t - fin) / .5; }                        // ramène la corde
-      else { action = null; corde.visible = crochet.visible = false; pos.u = A.a.u; pos.v = A.a.v; suivant(); }
-      A.lanceur = lanceur;
+      const A = action; A.t += d; dir = A.M.u >= A.B.u ? 1 : -1; G = joueGrappin(A, t);
+      if (!G) { const f = A.monte ? A.H : A.B; pos.u = f.u; pos.v = f.v; action = null; corde.visible = crochet.visible = false; suivant(); }
+      else { grimpe = G.corde && G.corde.g > .5 ? 1 : 0; bouge = !!G.air; }
     } else if (!evo && humeur.parle <= 0) {
       if (!cible) { attente -= d; if (attente <= 0) suivant(); }
       else { const du = cible.u - pos.u, dv = cible.v - pos.v, L = Math.hypot(du, dv * 1.6);
         if (L < .004) { const c = cible; cible = null;
-          if (c.grappin) grappin(c, c.vers, c.grappin === 'monte');
-          else if (c.pause !== undefined) { attente = c.pause; if (c.chateau) { visite = c.pause; humeur.saut = 1; } }
+          if (c.grappin) grappin(c, c.mur, c.vers, c.grappin === 'monte');
+          else if (c.pause !== undefined) { attente = c.pause; if (c.chateau) { visite = c.pause; humeur.saut = 1; M3.salut = 2.6; } }
           else if (file.length) cible = file.shift();
           else attente = rnd(2, 7); }
         else { const z = D.profondeur(pos.u, pos.v), v = vitesse * (.2 + z * .9) * d;
-          pos.u += du / L * Math.min(v, L); pos.v += dv / L * Math.min(v, L) / 1.6; bouge = true; if (Math.abs(du) > .002) dir = du > 0 ? 1 : -1; } } }
+          pos.u += du / L * Math.min(v, L); pos.v += dv / L * Math.min(v, L) / 1.6; bouge = true; if (Math.abs(du) > .002) dir = du > 0 ? 1 : -1; M3.cap = dv < -.35 * L ? (du >= 0 ? 1 : -1) * (Math.PI - Math.min(.75, Math.abs(du) / L * 1.1) ) : Math.max(-.8, Math.min(.8, 1.1 * du / L)) || .3 * dir; } } }
     marche += ((bouge ? 1 : 0) - marche) * Math.min(1, d * 6);
     ph += d * (grimpe ? 7 : 9) * marche;
     /* sauts */
@@ -508,41 +645,65 @@ function renardScene(img, centre, D){
     else if (R.ail === 1) bat = Math.sin(t * 1.6) * .05 + Math.sin(ph) * .05 * marche + (grimpe ? Math.sin(ph) * .12 : 0) + (humeur.parle > 0 ? Math.sin(t * 5) * .08 : 0);
     U.uBat.value = bat;
     U.uQueue.value = t * (marche > .5 ? 6 : humeur.parle > 0 || enVisite ? 8 : 2.6);
-    U.uPenche.value = penche + (grimpe ? Math.sin(ph) * .06 : 0);
+    U.uPenche.value = (G && G.roule ? G.roule : penche) + (grimpe ? Math.sin(ph) * .06 : 0);
     /* caméra : quand Kitsune s'éloigne (château, falaise), elle zoome doucement et le suit */
     /* profondeur de Kitsune : pendant le grappin, de la falaise au bord (sans regarder l'eau ou le panneau en dessous) ;
        en marchant, lissée pour qu'un objet du premier plan (panneau, cadeau) ne le fasse pas grossir d'un coup */
     let zb = D.profondeur(pos.u, pos.v);
-    if (action) { const A = action, L = Math.hypot(A.a.u - A.de.u, A.a.v - A.de.v) || 1, k = Math.min(1, Math.hypot(pos.u - A.de.u, pos.v - A.de.v) / L); zb = A.zde + (A.za - A.zde) * k; }
+    if (action) zb = action.z;
     zLisse = zLisse < 0 || action ? zb : zLisse + (zb - zLisse) * Math.min(1, d * 1.5);
-    const z = zLisse, base = .07 + Math.pow(z, 1.5) * .5;
-    { const cm = D.U.uCam.value, cov = D.U.uCover.value, Z = Math.min(2.4, Math.max(1, .3 / base));
+    const z = zLisse, petit = .07 + Math.pow(z, 1.5) * .5;
+    gros += ((action ? 1 : 0) - gros) * Math.min(1, d * 1.6); const base = petit + gros * Math.max(0, .10 - petit);   // sur la paroi il est loin : on l'agrandit un peu pour bien le voir
+    { const cm = D.U.uCam.value, cov = D.U.uCover.value, Z = Math.min(action ? 3 : 2.4, Math.max(1, (action ? .33 : .3) / base)), vit = action ? 2.4 : 1.2, vise = action && G ? G.vise || 0 : 0;
       cm.z += (Z - cm.z) * Math.min(1, d * .8);
       const hx = .5 * cov.x / cm.z, hy = .5 * cov.y / cm.z;
-      const cx = cm.z > 1.01 ? Math.min(1 - hx, Math.max(hx, pos.u)) : .5, cy = cm.z > 1.01 ? Math.min(1 - hy, Math.max(hy, 1 - pos.v + .2 * cov.y / cm.z)) : .5;
-      cm.x += (cx - cm.x) * Math.min(1, d * 1.2); cm.y += (cy - cm.y) * Math.min(1, d * 1.2); }
+      const cx = cm.z > 1.01 ? Math.min(1 - hx, Math.max(hx, pos.u + (action ? (action.H.u - pos.u) * vise : 0))) : .5, cy = cm.z > 1.01 ? Math.min(1 - hy, Math.max(hy, 1 - pos.v - (action ? (action.H.v - pos.v) * vise : 0) + (action ? .1 : .2) * cov.y / cm.z)) : .5;
+      cm.x += (cx - cm.x) * Math.min(1, d * vit); cm.y += (cy - cm.y) * Math.min(1, d * vit); }
     /* place à l'écran, taille selon la distance */
     const ec = D.ecran(pos.u, pos.v, z);
     const h = base * ec.s, w = h * forme.asp * ASP();
     const lev = evo ? lisse(evo.lev) * .14 : 0;
+    /* Kitsune en 3D : il se tourne vers où il va, mais reste tourné vers toi ; quand il s'éloigne sur le chemin, on le voit de dos, la cape au vent), parle avec la bouche et les mains */
+    { const p = forme.p, pretM = ok3(p); M3.k = evo && evo.t > 1.2 ? (pretM ? 1 : 0) : Math.max(0, Math.min(1, M3.k + (pretM ? d : -d) * 2.5));
+      if (M3.salut > 0) M3.salut -= d;
+      if (pretM) {
+        const parle = humeur.parle > 0 ? Math.min(1, humeur.parle * 4) : 0;
+        let but = G ? G.tour : bouge && M3.cap !== undefined ? M3.cap : parle || M3.salut > 0 ? 0 : .32 * dir;
+        if (evo) but = 0;
+        let e = (but - M3.ang) % (2 * Math.PI); if (e > Math.PI) e -= 2 * Math.PI; if (e < -Math.PI) e += 2 * Math.PI; M3.ang += e * Math.min(1, d * 5);
+        const sl = M3.salut > 0 ? Math.min(1, M3.salut * 2.5) * (.85 + .15 * Math.sin(t * 9)) : 0;
+        const q = { t, ph, marche: G ? 0 : marche, tour: M3.ang + (evo ? evo.tour : 0), parle, vent: G ? G.vent : evo ? 1.2 : .3 + marche * .7, accroupi: G ? G.plie || 0 : saut > 0 ? Math.min(.5, saut * 4) : 0,
+          salut: Math.max(sl, G ? G.salut || 0 : 0, evo && evo.t > 5.4 && evo.t < 9 ? 1 : 0, parle * (.16 + .14 * Math.sin(t * 3.1))) };
+        if (G) { q.corde = G.corde; q.lasso = G.lasso; q.elan = G.elan; q.roule = G.roule; q.salto = G.salto; q.pivot = G.pivot; q.att = G.att; }
+        if (!rendre3(p, q)) M3.etat[p] = 3;
+        const c = h * G3 * M3.a.V / (HAUTEUR[p] || 1); M3.mesh.position.set(ec.x, ec.y + saut * 2 + lev, 0); M3.mesh.scale.set(c * ASP(), c, 1);
+        /* trop lent pendant un moment : image plus petite, puis retour au dessin */
+        if (!force3 && !document.hidden) { M3.lent = d > .075 && d < .1 + 1e-6 ? M3.lent + d : Math.max(0, M3.lent - d * .5);
+          if (M3.lent > 4) { M3.lent = 0; if (M3.n > 400) { M3.n = 384; M3.rt.setSize(384, 384); } else { M3.ko = true; console.warn('[Kitsune 3D] téléphone trop lent, image gardée'); } } }
+      }
+      if (M3.mesh) { M3.mesh.visible = pretM && M3.k > 0; U3.uAlpha.value = M3.k; U3.uBlanc.value = U.uBlanc.value; }
+      U.uAlpha.value = 1 - M3.k; renard.visible = M3.k < 1; }
+    if (!evo) BULLE.suivre((ec.x + 1) / 2 * innerWidth, (1 - (ec.y + saut * 2 + h * (ok3(forme.p) ? G3 * 1.05 : 1.04) + 1) / 2) * innerHeight, d);
     renard.position.set(ec.x, ec.y + saut * 2 + lev, 0); renard.scale.set(w, h, 1);
     if (evo && evo.t > 1.2 && evo.t < 5.4) U.uFlip.value = Math.cos(evo.tour) >= 0 ? Math.max(.08, Math.abs(Math.cos(evo.tour))) : -Math.max(.08, Math.abs(Math.cos(evo.tour)));
     else U.uFlip.value += ((dir > 0 ? 1 : -1) - U.uFlip.value) * Math.min(1, d * 8);
-    U.uPh.value = ph; U.uMarche.value = grimpe ? .8 : marche; U.uT.value = t; U.uEcrase.value = humeur.ecrase;
-    ombre.visible = !grimpe; ombre.position.set(ec.x, ec.y + h * .01, 0); ombre.scale.set(w * .9, h * .1, 1); ombre.material.opacity = .45 * Math.max(0, 1 - saut * 4 - lev * 5);
+    U.uPh.value = ph; U.uMarche.value = grimpe ? .8 : G ? 0 : marche; U.uT.value = t; U.uEcrase.value = humeur.ecrase;
+    ombre.visible = !(G && G.air); ombre.position.set(ec.x, ec.y + h * .01, 0); ombre.scale.set(w * .9, h * .1, 1); ombre.material.opacity = .45 * Math.max(0, 1 - saut * 4 - lev * 5);
     /* corde et grappin */
-    if (action && action.lanceur !== null && action.lanceur !== undefined) {
-      const A = action, zh = D.profondeur(A.monte ? A.a.u : A.de.u, A.monte ? A.a.v : A.de.v);
-      const haut = A.monte ? A.a : A.de, eh = D.ecran(haut.u, haut.v - .012, zh), ancre = versPx(eh.x, eh.y);
-      const main = versPx(ec.x + w * .22 * (dir > 0 ? 1 : -1), ec.y + h * .72);
-      let bout = ancre;
-      if (A.monte && A.lanceur < 1) { const k = A.lanceur; bout = main.clone().lerp(ancre, k); bout.y += Math.sin(k * Math.PI) * 60; }   // vol du crochet en arc
-      if (A.rentre !== undefined) bout = ancre.clone().lerp(main, A.rentre);
-      const ep = Math.max(2.5, h * innerHeight * .014);
-      tracerCorde(main, bout, ep); crochet.visible = true; crochet.position.set(bout.x, bout.y, 0);
-      const ch = Math.max(12, h * innerHeight * .09); crochet.scale.set(ch, ch, 1);
-      crochet.rotation.z = Math.atan2(bout.y - main.y, bout.x - main.x) - Math.PI / 2;
-    }
+    if (action && G) { const A = action, eh = D.ecran(A.H.u, A.H.v - .006, A.H.z), ancre = versPx(eh.x, eh.y), hp = h * innerHeight / 2, p3 = ok3(forme.p), V2 = THREE.Vector2;
+      const mainDe = c => { const m = p3 && M3.a.main(forme.p, c); return m ? versPx(M3.mesh.position.x + m[0] * .5 * M3.mesh.scale.x, M3.mesh.position.y + (m[1] * .5 + .5 - M3.a.PIED) * M3.mesh.scale.y) : versPx(ec.x + w * .22 * (c === 'D' ? dir : -dir), ec.y + h * .74); };
+      const md = mainDe('D'), mg = mainDe('G'), ep = Math.max(2.6, hp * .036), ch = Math.max(15, hp * .27); let L = null, bout = null, ang = 0; corde.renderOrder = 6;
+      const queue = (de, long) => { const R = []; for (let i = 1; i <= 7; i++) { const k = i / 7; R.push(new V2(de.x + Math.sin(t * 4 - k * 4) * hp * .06 * k * (1 + (G.roule || 0)) - (G.roule || 0) * long * .5 * k, de.y - long * k)); } return R; };
+      if (G.mode === 'lasso') { const r = hp * (.30 + .20 * lisse(part(A.t, TM.lasso, TM.lance))), k = lisse(part(A.t, TM.lasso - .1, TM.lasso + .3)), at = q => new V2(md.x + Math.cos(q) * r * k, md.y + hp * .16 * k + Math.sin(q) * r * .34 * k); bout = at(A.ang); L = [md]; for (let i = 6; i >= 0; i--) L.push(at(A.ang - i * .30).lerp(md, i / 7)); ang = Math.atan2(Math.cos(A.ang) * .34, -Math.sin(A.ang)) - Math.PI / 2; }
+      else if (G.mode === 'vol') { const k = G.k, haut = innerHeight * .07, at = q => { const v = md.clone().lerp(ancre, q); v.y += Math.sin(q * Math.PI) * haut; return v; }; bout = at(k); L = []; for (let i = 0; i <= 14; i++) { const s = i / 14, v = at(s * k); v.x += Math.sin(s * 15 - A.t * 26) * hp * .055 * Math.sin(Math.PI * s); v.y -= Math.sin(Math.PI * s) * hp * .10 * k; L.push(v); } const b0 = at(Math.max(0, k - .03)), b1 = at(k + .03); ang = Math.atan2(b1.y - b0.y, b1.x - b0.x) - Math.PI / 2; }
+      else if (G.mode === 'tendu') { corde.renderOrder = G.tour * dir > 1.6 || G.tour * dir < -1.6 ? 4.6 : 6; bout = ancre; const h1 = md.y > mg.y ? md : mg, h2 = h1 === md ? mg : md, m = G.mou || 0; L = [ancre];
+        for (let i = 1; i < 10; i++) { const s = i / 10, v = ancre.clone().lerp(h1, s); v.x += Math.sin(s * 9 + t * 30) * hp * .05 * m * Math.sin(Math.PI * s); v.y -= Math.sin(Math.PI * s) * hp * .35 * m; L.push(v); } L.push(h1, h2, ...queue(h2, hp * (G.pieds === undefined ? .75 : .55))); ang = Math.atan2(ancre.y - h1.y, ancre.x - h1.x) - Math.PI / 2; ang = ang * .3; }
+      else if (G.mode === 'lache') { bout = ancre.clone().lerp(md, .12); L = [bout]; for (let i = 1; i <= 10; i++) { const s = i / 10, v = bout.clone().lerp(md, s); v.x += Math.sin(s * 10 + t * 22) * hp * .10 * Math.sin(Math.PI * s); L.push(v); } }
+      else if (G.mode === 'retour') { const de = A.monte ? ancre : ancre, k = G.k; bout = de.clone().lerp(md, k); bout.y += Math.sin(Math.PI * k) * hp * .35; L = []; for (let i = 0; i <= 12; i++) { const s = i / 12, v = bout.clone().lerp(md, s); v.x += Math.sin(s * 12 + t * 24) * hp * .10 * Math.sin(Math.PI * s) * (1 - k * .5); v.y -= Math.sin(Math.PI * s) * hp * .22; L.push(v); } ang = A.t * 14; }
+      if (L) tracerCorde(L, ep); else corde.visible = false;
+      crochet.visible = !!bout; crochet.renderOrder = 7; if (bout) { crochet.position.set(bout.x, bout.y, 0); crochet.scale.set(ch, ch, 1); crochet.rotation.z = ang; }
+      if (A.eclat) { A.eclat = 0; anneau(ancre, hp * .6, 0xffe6a0); for (let i = 0; i < 14; i++) { const a = rnd(0, 6.28), v = rnd(60, 170); etincelle(ancre, Math.cos(a) * v, Math.sin(a) * v, i % 2 ? 0xffd27a : 0xffffff, rnd(4, 9), .55); } }
+      if (A.nuage) { const c = versPx(ec.x, ec.y), neige = /noel|fox-bg$/.test(((D.src() || '').split('/').pop() || '').split(/[.?]/)[0]); for (let i = 0; i < A.nuage.n; i++) etincelle(c, rnd(-90, 90) * A.nuage.f, rnd(10, 110) * A.nuage.f, neige ? 0xe8f2ff : 0xd8b98a, rnd(.05, .13) * hp, rnd(.45, .8)); A.nuage = null; } }
     /* évolution, étincelles, anneaux */
     const cPx = versPx(ec.x, ec.y + lev + h * .5), hPx = h * innerHeight / 2;
     if (evo) majEvo(d, cPx, hPx);
@@ -559,7 +720,8 @@ function renardScene(img, centre, D){
   });
   window.kitsune3d = { palier: () => palier, forme: () => NOMS[palier - 1], parler: s => { humeur.parle = s || 2; }, humeur, pos,
     etat: () => ({ action: action && { t: action.t, monte: action.monte }, cible, file: file.length, evo: !!evo }),
-    aller: (u, v) => { file = []; cible = P([u, v]); }, chateau: () => voyage(), grimper: () => { voyage(); while (cible && !cible.grappin) cible = file.shift(); if (cible) { pos.u = cible.u; pos.v = cible.v + .002; } }, forcer: p => { if (evo) return; palier = p; poser(p); } };
+    aller: (u, v) => { file = []; cible = P([u, v]); }, descendre: () => { const c = chemin(); if (c.pied) { voyage(); while (cible && cible.grappin !== 'descend') cible = file.shift(); pos.u = cible.u; pos.v = cible.v + .002; } }, chateau: () => voyage(), grimper: () => { voyage(); while (cible && !cible.grappin) cible = file.shift(); if (cible) { pos.u = cible.u; pos.v = cible.v + .002; } }, forcer: p => { if (evo) return; palier = p; poser(p); } };
+  if (location.hash === '#grappin') { let n = 0; const id = setInterval(() => { if (!evo && !action && (ok3(palier) || ++n > 40)) { clearInterval(id); window.kitsune3d.grimper(); } }, 400); }   // essai : part grimper tout de suite
 }
 
 /* ════════════════════════════ KITSUNE EN 3D ════════════════════════════ */
@@ -844,7 +1006,7 @@ function renard3D(img, centre){
   /* ── Évolution (comme un Pokémon) ── */
   let evo = null;
   const evoTxt = document.createElement('div');
-  evoTxt.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:9000;background:rgba(255,255,255,.96);color:#1d1d2b;border:3px solid #2b3a78;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;text-align:center;max-width:86%;display:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+  evoTxt.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:9000;background:rgba(255,255,255,.96);color:#1d1d2b;border:3px solid #2b3a78;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;text-align:center;max-width:86%;display:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';
   const voile = document.createElement('div');
   voile.style.cssText = 'position:fixed;inset:0;z-index:8999;pointer-events:none;background:radial-gradient(ellipse at 50% 70%,rgba(255,255,255,0) 0,rgba(6,8,24,.7) 70%);opacity:0;transition:opacity .6s';
   document.body.append(voile, evoTxt);
@@ -855,7 +1017,7 @@ function renard3D(img, centre){
   function evoluer(de, a){
     const ancienne = tenue, nouvelle = fabriquerTenue(a); nouvelle.L.forEach(o => o.visible = false);
     evo = { t: 0, de, a, ancienne, nouvelle };
-    voile.style.opacity = '1'; evoTxt.style.display = 'block'; evoTxt.innerHTML = 'Quoi ? <b>Kitsune</b> évolue !';
+    voile.style.opacity = '1'; evoTxt.style.display = 'block'; evoTxt.innerHTML = 'Quoi ? <b>Kitsune</b> évolue\u00a0!';
   }
   function majEvo(dt){
     if (!evo) return; evo.t += dt; const t = evo.t;
@@ -952,5 +1114,5 @@ function renard3D(img, centre){
     forcer: p => { if (evo) return; palier = p; changerTenue(p); } };
 }
 
-/* démarrage (en fin de fichier : toutes les constantes sont prêtes) */
+/* démarrage (en fin de fichier : toutes les constantes sont pretMes) */
 demarrer();
