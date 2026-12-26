@@ -210,7 +210,9 @@ window._fox_pre = (function() {
   <div id="kitsune-center" onclick="openPopup('popup-fox')">
     <img id="kitsune-svg" src="../images/foxplayer.webp" loading="eager" style="filter:brightness(1.2) contrast(1.1);mix-blend-mode:screen;" alt="Kitsune">
     <script>/* bonne forme de Kitsune des l'ouverture : la derniere vue, sinon celle du niveau enregistre */
-    (function(){try{var p=parseInt(localStorage.getItem('FOX_3D_PALIER')||'0',10)||Math.ceil(Math.min((window._fox_pre&&window._fox_pre.lvl)||1,50)/5);if(p>1)document.getElementById('kitsune-svg').src='../images/foxplayer-'+Math.min(10,p)+'.webp';window.addEventListener('DOMContentLoaded',function(){try{kitsunePopupImages();}catch(e){}});}catch(e){}})();</script>
+    (function(){try{var p=parseInt(localStorage.getItem('FOX_3D_PALIER')||'0',10)||Math.ceil(Math.min((window._fox_pre&&window._fox_pre.lvl)||1,50)/5);if(p>1)document.getElementById('kitsune-svg').src='../images/foxplayer-'+Math.min(10,p)+'.webp';window.addEventListener('DOMContentLoaded',function(){try{kitsunePopupImages();}catch(e){}});}catch(e){}
+    /* pas de Kitsune plat a l'ouverture : on attend la 3D (js/kitsune3d.js le remontre s'il n'y a pas de 3D, et ici au bout de 9 s au cas ou) */
+    try{var k=document.getElementById('kitsune-svg');k.style.visibility='hidden';setTimeout(function(){k.style.visibility='';},9000);}catch(e){}})();</script>
     <div id="kitsune-tap-hint">Appuie sur moi !</div>
   </div>
 
