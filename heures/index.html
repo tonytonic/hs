@@ -406,11 +406,21 @@ document.addEventListener("DOMContentLoaded", function(){
 <div id="contingentBar" style="max-width:900px;margin:8px auto">
   <div class="contingent-wrap">
     <div class="contingent-label">
-      <span>Contingent annuel</span>
+      <span id="contingentTitre">Contingent annuel</span>
       <span class="cont-value" id="contingentText">0h / …h</span>
     </div>
     <div class="contingent-track" onclick="openSettingsModal()" title="Appuyer pour ouvrir la configuration">
       <div class="contingent-fill" id="contingentFill" style="width:0%;background:#4FB3C2"></div>
+    </div>
+    <div id="contingentLegalWrap" style="display:none;margin-top:14px">
+      <div class="contingent-label">
+        <span>Contingent légal (récup déduites)</span>
+        <span class="cont-value" id="contingentLegalText"></span>
+      </div>
+      <div class="contingent-track" onclick="showTip('contingentLegal')" title="Appuyer pour comprendre">
+        <div class="contingent-fill" id="contingentLegalFill" style="width:0%;background:#4FB3C2"></div>
+      </div>
+      <div id="contingentLegalDetail" style="font-size:12px;opacity:.75;margin-top:6px"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="tip-pill-btn" onclick="showTip('contingent')">ℹ️ Contingent</button>
@@ -1426,7 +1436,8 @@ function hsSwipePeriode(dir){
 /* CONTINGENT 220H
    Droit français Art. L3121-30 : le contingent est constitué par les HS effectivement
    réalisées, indépendamment de leur mode de compensation (paiement ou récupération).
-   La récupération ne réduit PAS le contingent. */
+   La récupération ne réduit PAS ce total (heure faite = heure acquise). Le contingent légal,
+   qui sort les heures entièrement compensées en repos, est calculé à part : hsCompenseesRepos. */
 /* 26/09/2026 : total officiel du contingent d'un exercice (calcul pur, réutilisable).
    Enregistré dans SH_HS_OFFICIEL_M1_<année> pour que Fox et le jumeau numérique
    affichent exactement le même chiffre que le compteur. */
@@ -1451,6 +1462,29 @@ function hsContingentExercice(d,sd,auto,deb,fin){
   Object.entries(weeks).forEach(([wk,extra])=>{const tw=Math.max(0,seuil-(absences[wk]||0))+extra;if(tw>seuil)total+=tw-seuil;});
   return Math.round(total*100)/100;
 }
+/* 24/12/2026 : heures sup entièrement compensées par un repos pris (art. L3121-30 al. 3 ; Cass. soc. :
+   seul le repos réellement pris compte). Les récups sont utilisées dans l'ordre des semaines, chaque heure
+   sup coûtant sa majoration (1 h à +25 % = 1 h 15 de repos), comme dans le solde. Un repos pris avant
+   d'avoir fait les heures n'en compense aucune. */
+function hsCompenseesRepos(d,sd,auto,deb,fin){
+  const rules=getCCNRules(),S={};
+  Object.keys(d||{}).forEach(date=>{
+    const v=d[date];if(!v||typeof v!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    if((deb&&date<String(deb).slice(0,10))||(fin&&date>String(fin).slice(0,10)))return;
+    const[y,m,j]=date.split("-").map(Number),wk=getWeekKey(new Date(y,m-1,j)),w=S[wk]=S[wk]||{jours:{},rec:0};
+    w.jours[date]=v;w.rec+=Number(v.recup)||0;
+  });
+  const file=[];let libere=0;
+  Object.keys(S).sort().forEach(wk=>{
+    const w=S[wk],f={};
+    Object.keys(sd||{}).forEach(x=>{const[y,m,j]=x.split("-").map(Number);if(getWeekKey(new Date(y,m-1,j))===wk)f[x]=sd[x];});
+    const hs=hsContingentExercice(w.jours,f,auto,deb,fin),p=calcHsPaliers(rules.seuil+hs,rules);
+    [[p.h1,rules.taux1],[p.hInter,rules.taux_inter],[p.h2,rules.taux2]].forEach(([h,t])=>{if(h>0)file.push({h,c:1+(t||0)/100});});
+    let r=w.rec;
+    while(r>1e-9&&file.length){const q=file[0],h=Math.min(q.h,r/q.c);q.h-=h;r-=h*q.c;libere+=h;if(q.h<1e-9)file.shift();}
+  });
+  return Math.round(libere*100)/100;
+}
 function hsEnregistrerOfficiel(suffix,total){try{localStorage.setItem('SH_HS_OFFICIEL_M1_'+suffix,JSON.stringify({total:total,maj:new Date().toISOString()}));}catch(e){}}
 /* Tous les exercices, au chargement : Fox a le bon chiffre même pour une année non consultée */
 function hsEnregistrerTousOfficiels(){
@@ -1469,7 +1503,17 @@ function updateContingent(){
   // Enregistré seulement si l'exercice a des saisies (un M1 ouvert mais vide ne doit pas masquer M2)
   if(Object.keys(data||{}).some(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)))hsEnregistrerOfficiel(currentSuffix,total);
   else{try{localStorage.removeItem('SH_HS_OFFICIEL_M1_'+currentSuffix);}catch(e){}}
-  const pct=Math.min(100,total/LIMIT*100);
+  /* 2e barre : affichée seulement si des récups compensent des heures sup, majoration comprise */
+  const libere=rules.sansContingent?0:Math.min(total,hsCompenseesRepos(data,specialDays,AUTO_FERIE,exerciseStart,annualDate));
+  const legal=Math.max(0,Math.round((total-libere)*100)/100),deux=libere>0.005;
+  const _lw=document.getElementById("contingentLegalWrap"),_lt=document.getElementById("contingentTitre");
+  if(_lt)_lt.textContent=deux?"Heures sup faites":"Contingent annuel";
+  if(_lw){_lw.style.display=deux?"block":"none";
+    if(deux){const pl=Math.min(100,legal/LIMIT*100),lf=document.getElementById("contingentLegalFill");
+      lf.style.width=pl+"%";lf.style.background=pl<70?"#2ecc71":pl<90?"#f39c12":"#c0392b";
+      document.getElementById("contingentLegalText").textContent=(legal>0?fmtH(legal):"0h")+" / "+LIMIT+"h";
+      document.getElementById("contingentLegalDetail").textContent=fmtH(libere)+" compensées en repos, majoration comprise";}}
+  const pctFait=Math.min(100,total/LIMIT*100),pct=Math.min(100,legal/LIMIT*100); // alertes et RCO : contingent légal
   const fill=document.getElementById("contingentFill");
   const txt=document.getElementById("contingentText");
   if(!fill||!txt)return;
@@ -1477,8 +1521,8 @@ function updateContingent(){
     fill.style.width="0%";txt.textContent=fmtH(total)+" · pas de contingent pour ta convention";
     const rw=document.getElementById("rcoWrap");if(rw)rw.classList.remove("visible");return;
   }
-  fill.style.width=pct+"%";
-  fill.style.background=pct<70?"#2ecc71":pct<90?"#f39c12":"#c0392b";
+  fill.style.width=pctFait+"%";
+  fill.style.background=deux?"#4FB3C2":pct<70?"#2ecc71":pct<90?"#f39c12":"#c0392b";
   txt.textContent=fmtH(total)+" / "+LIMIT+"h";
   if(pct>=100&&!sessionStorage.getItem("cont_full")){sessionStorage.setItem("cont_full","1");toast("⚠️ Contingent annuel de "+LIMIT+"h atteint !","warn",5000);}
   else if(pct>=90&&!sessionStorage.getItem("cont_warn")){sessionStorage.setItem("cont_warn","1");toast("⚠️ Contingent : "+Math.round(pct)+"% atteint","warn",4000);}
@@ -1487,7 +1531,7 @@ function updateContingent(){
   const rcoText=document.getElementById("rcoText");
   const rcoDetail=document.getElementById("rcoDetail");
   if(rcoWrap&&rcoText&&rcoDetail){
-    const depassement=Math.max(0,total-LIMIT);
+    const depassement=Math.max(0,legal-LIMIT);
     if(depassement>0){
       const rco50=depassement*0.5;
       const rco100=depassement;
@@ -2516,6 +2560,11 @@ function wizReset(){wizClosureMode=null;wizCurrentStep=1;document.querySelectorA
   };
 
 const TIPS={
+  contingentLegal:{
+    title:'Contingent légal',
+    body:'Une heure sup compensée par un repos qui couvre aussi sa majoration ne compte pas dans le contingent annuel. Il faut que le repos ait vraiment été pris.\n\n• 1 h à +10 % = 1 h 06 de repos\n• 1 h à +25 % = 1 h 15 de repos\n• 1 h à +50 % = 1 h 30 de repos\n\nTes récups compensent d\'abord les heures sup les plus anciennes. Les heures pas encore compensées restent dans le contingent. Si tes heures sup sont payées, utilise plutôt le module Heures mensualisées.',
+    ref:'Art. L3121-28, L3121-30 et L3121-33 du Code du travail'
+  },
   contingent:{
     title:'📊 Contingent annuel d\'heures supplémentaires',
     body:'Le contingent annuel est le volume maximal d\'heures supplémentaires qu\'un salarié peut effectuer sur une année civile. Au-delà de la durée légale de 35 h/semaine, chaque heure supplémentaire est comptabilisée.\n\nLe contingent par défaut est de 220 h/an (Art. D3121-24), mais votre convention collective (CCN) peut fixer un seuil différent, plus haut ou plus bas.\n\nAu-delà du contingent, l\'employeur doit obligatoirement consulter le CSE et accorder un repos compensateur obligatoire (RCO).',
@@ -2710,7 +2759,9 @@ function closeTip(){
     if(localStorage.getItem('ANNUAL_RATE_'+currentSuffix)!==null&&annualRate>0&&annualNet>0)
       l.push(['Valeur estimée (brut)',(Math.round(annualNet*annualRate)).toLocaleString('fr-FR')+' €']);
     var ct=document.getElementById('contingentText');
-    if(ct&&ct.textContent)l.push(['Contingent annuel utilisé',ct.textContent.trim()]);
+    var cl=document.getElementById('contingentLegalWrap'),cd=cl&&cl.style.display==='block';
+    if(ct&&ct.textContent)l.push([cd?'Heures sup faites':'Contingent annuel utilisé',ct.textContent.trim()]);
+    if(cd)l.push(['Contingent légal utilisé',document.getElementById('contingentLegalText').textContent.trim()]);
     /* 26/09/2026 : solde non nul en fin d'exercice. Ce compteur ne suit pas les paiements :
        l'encadré le dit, avec le délai pour réclamer. */
     window.__hsBilanAlerte=annualNet>0.01?{titre:'⚠️ Solde à payer en fin d\'exercice : '+fmtH(annualNet)+' (majorations comprises)',
