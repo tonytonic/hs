@@ -208,7 +208,9 @@ window._fox_pre = (function() {
 
   <!-- Renard central -->
   <div id="kitsune-center" onclick="openPopup('popup-fox')">
-    <img id="kitsune-svg" src="../images/foxplayer.PNG" loading="eager" style="filter:brightness(1.2) contrast(1.1);mix-blend-mode:screen;" alt="Kitsune">
+    <img id="kitsune-svg" src="../images/foxplayer.webp" loading="eager" style="filter:brightness(1.2) contrast(1.1);mix-blend-mode:screen;" alt="Kitsune">
+    <script>/* bonne forme de Kitsune des l'ouverture : la derniere vue, sinon celle du niveau enregistre */
+    (function(){try{var p=parseInt(localStorage.getItem('FOX_3D_PALIER')||'0',10)||Math.ceil(Math.min((window._fox_pre&&window._fox_pre.lvl)||1,50)/5);if(p>1)document.getElementById('kitsune-svg').src='../images/foxplayer-'+Math.min(10,p)+'.webp';window.addEventListener('DOMContentLoaded',function(){try{kitsunePopupImages();}catch(e){}});}catch(e){}})();</script>
     <div id="kitsune-tap-hint">Appuie sur moi !</div>
   </div>
 
@@ -262,7 +264,7 @@ window._fox_pre = (function() {
       <button class="fox-popup-close" onclick="closePopup('popup-fox')">✕</button>
     </div>
     <div style="text-align:center;margin-bottom:12px;">
-      <img src="../images/foxplayer.PNG" alt="Kitsune" style="width:90px;height:90px;object-fit:contain;">
+      <img id="pf-img" src="../images/fox-popup/kitsune-1.webp" width="150" height="150" decoding="sync" alt="Kitsune" style="width:150px;height:150px;object-fit:contain;">
     </div>
     <div style="font-size:0.65rem;color:#555;text-align:center;margin-bottom:6px;letter-spacing:0.5px;">
       🦊 Je te parle comme un ami — pas comme un avocat. En cas de doute, consulte un pro !
@@ -271,6 +273,8 @@ window._fox_pre = (function() {
     <div id="fox-text" style="background:rgba(255,140,66,0.08);border:1px solid rgba(255,140,66,0.2);border-radius:12px;padding:14px;color:#ccc;line-height:1.6;font-size:0.9rem;margin-bottom:14px;">
       🦊 Salut ! Je surveille tes heures en ami. Clique sur moi depuis l'écran principal pour mes conseils !
     </div>
+    <!-- 22/12/2026 : La Saga de Kitsune (fox/saga.html), lecture seule -->
+    <div id="saga-place"></div>
     <button id="kitsune-plus-loin" onclick="ouvrirAnalysePoussee()" style="width:100%;background:linear-gradient(135deg,#FF8C42,#FF6B35);border:none;color:#fff;border-radius:12px;padding:12px;font-size:0.92rem;font-weight:700;cursor:pointer;margin-bottom:4px;">🔍 Aller plus loin dans l'analyse</button>
     <div style="font-size:0.7rem;color:#777;text-align:center;margin-bottom:10px;">Ta semaine en détail, puis simule d'autres horaires</div>
     <div id="kitsune-scenario-box" style="display:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;margin-top:10px;color:#bbb;font-size:0.85rem;line-height:1.6;">
@@ -347,7 +351,7 @@ window._fox_pre = (function() {
       <button class="fox-popup-close" onclick="closePopup('popup-analyse')">✕</button>
     </div>
     <style>
-      #ka-img{width:92px;height:104px;object-fit:contain;flex-shrink:0;filter:brightness(1.2) contrast(1.1);mix-blend-mode:screen;transform-origin:50% 100%}
+      #ka-img{width:92px;height:104px;object-fit:contain;flex-shrink:0;transform-origin:50% 100%}
       #ka-bulle{position:relative;flex:1;min-width:0;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,0.05);color:#e8e8e8;font-size:0.86rem;line-height:1.5;transition:border-color .3s}
       #ka-bulle:before{content:'';position:absolute;left:-7px;top:44px;width:12px;height:12px;background:#15152a;border-left:1px solid;border-bottom:1px solid;border-color:inherit;transform:rotate(45deg)}
       .ka-ok #ka-bulle{border-color:rgba(102,187,106,.6)} .ka-vigi #ka-bulle{border-color:rgba(255,202,40,.6)} .ka-garde #ka-bulle{border-color:rgba(239,83,80,.7)}
@@ -358,7 +362,7 @@ window._fox_pre = (function() {
       @media (prefers-reduced-motion:reduce){#ka-img{animation:none!important}}
     </style>
     <div id="kitsune-avis" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-      <img id="ka-img" src="../images/foxplayer.PNG" alt="Kitsune">
+      <img id="ka-img" src="../images/fox-popup/kitsune-1.webp" width="92" height="104" decoding="sync" alt="Kitsune">
       <div id="ka-bulle"><div id="ka-texte" aria-live="polite"></div>
         <button id="ka-essai" onclick="analyseEssayerCorrige()" style="display:none;margin-top:9px;width:100%;background:rgba(102,187,106,0.15);border:1px solid rgba(102,187,106,0.5);color:#A5D6A7;border-radius:9px;padding:8px;font-size:0.78rem;font-weight:700;cursor:pointer;">✨ Essayer cette version</button>
       </div>
@@ -958,6 +962,9 @@ body {
 <script src="js/xp-system.js"></script>
 <script src="js/leagues.js"></script>
 <script src="js/badges.js"></script>
+<script src="../js/saga-donnees.js"></script>
+<script src="../js/saga-fox.js"></script>
+<script src="../js/saga-evolution.js"></script>
 <script src="js/scenarios-fox-data.js"></script>
 <script src="js/legal-engine.js"></script><!-- 22/12/2026 : moteur de l'onglet Analyse (limites de la convention, 12 dernières semaines, contingent officiel) -->
 <script src="js/data-bridge.js"></script>
@@ -4982,6 +4989,7 @@ function closeSubs() {
 
 function openPopup(id) {
   closeSubs(); // ferme les sous-menus dock
+  if (id === 'popup-fox' || id === 'popup-analyse') { try { kitsunePopupImages(); } catch (_) {} }
   const bd = document.getElementById(id); if (!bd) return;
   bd.classList.add('open');
   requestAnimationFrame(() => {
@@ -6458,11 +6466,9 @@ function analyseSimuler() {
 }
 /* ── Kitsune commente l'analyse ── */
 function _kitsuneDit(humeur, texte, corrige) {
-  const bloc = document.getElementById('kitsune-avis'), img = document.getElementById('ka-img'), pnj = document.getElementById('kitsune-svg');
+  const bloc = document.getElementById('kitsune-avis'), img = document.getElementById('ka-img');
   if (!bloc) return;
-  // Ne recharger l'image que si elle change (sinon Kitsune disparaît un instant sur iPhone)
-  const srcPnj = pnj && pnj.getAttribute('src');
-  if (srcPnj && img.getAttribute('src') !== srcPnj) img.src = srcPnj;
+  kitsunePopupImages();
   bloc.className = ''; void bloc.offsetWidth; bloc.className = 'ka-' + humeur;
   document.getElementById('ka-texte').textContent = texte;
   _analyseCorrige = corrige;
@@ -6897,7 +6903,7 @@ function _makeBadgeCard(b, ok, filterRarity) {
   const bd = ok ? (rB[b.rarity]||'rgba(255,255,255,0.1)') : 'rgba(255,255,255,0.04)';
   const _fallbackIcon = b.icon || '🏅';
   const imgHtml = b.img
-    ? `<img src="${b.img || _getBadgeImagePath(b).replace(/_/g,'-')}" alt="${b.name}" style="width:44px;height:44px;object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:1.5rem;\'>${_fallbackIcon}</span>'"><span style="font-size:1.5rem;display:none;">${_fallbackIcon}</span>`
+    ? `<img src="${b.img || _getBadgeImagePath(b).replace(/_/g,'-')}" alt="${b.name}" loading="lazy" decoding="async" style="width:44px;height:44px;object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:1.5rem;\'>${_fallbackIcon}</span>'"><span style="font-size:1.5rem;display:none;">${_fallbackIcon}</span>`
     : `<span style="font-size:1.5rem;">${_fallbackIcon}</span>`;
   const cursor = ok ? 'cursor:pointer;' : 'cursor:default;';
   const onclick = ok ? `onclick="showBadgeZoom('${(b.img||'').replace(/'/g,"\'")}','${(b.name||'').replace(/'/g,"\'")}','${((b.description||b.desc||'').replace(/'/g,"\'"))}')"` : '';
@@ -6986,7 +6992,7 @@ function showBadgesHistory() {
     
     return `<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
       <div style="width:48px;height:48px;flex-shrink:0;">
-        ${b.img ? `<img src="${b.img}" alt="${b.name}" style="width:100%;height:100%;object-fit:contain;border-radius:4px;">` : `<div style="font-size:2rem;">${b.icon || '🏅'}</div>`}
+        ${b.img ? `<img src="${b.img}" alt="${b.name}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;border-radius:4px;">` : `<div style="font-size:2rem;">${b.icon || '🏅'}</div>`}
       </div>
       <div style="flex:1;">
         <div style="font-weight:700;color:${color};margin-bottom:4px;">${b.name}</div>
@@ -7043,7 +7049,7 @@ function refreshLeaguesPopup() {
     return `<div ${onclk}
       style="background:${active?`rgba(${hexRgb(lg.color)},0.1)`:'rgba(255,255,255,0.02)'};border:${active?`2px solid ${lg.color}`:'1px solid rgba(255,255,255,0.06)'};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;opacity:${unlocked?1:0.3};${unlocked?'cursor:pointer;':''}transition:all 0.2s;">
       <div style="width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-        ${lg.img?`<img src="${lg.img}" alt="${lg.name}" style="width:48px;height:48px;object-fit:contain;${active?`filter:drop-shadow(0 0 8px ${lg.color});`:''}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:2rem;">${lg.icon||'\u{1F3C6}'}</span>`:`<span style="font-size:2rem;">${lg.icon||'\u{1F3C6}'}</span>`}
+        ${lg.img?`<img src="${lg.img}" alt="${lg.name}" loading="lazy" decoding="async" style="width:48px;height:48px;object-fit:contain;${active?`filter:drop-shadow(0 0 8px ${lg.color});`:''}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:2rem;">${lg.icon||'\u{1F3C6}'}</span>`:`<span style="font-size:2rem;">${lg.icon||'\u{1F3C6}'}</span>`}
       </div>
       <div style="flex:1;min-width:0;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -8475,21 +8481,31 @@ function updateSeasonalBg() {
 }
 
 // \u2500\u2500 PNJ \u2014 \u00E9volution tous les 5 niveaux jusqu'au niveau 50 \u2500
-// Images attendues : foxplayer.PNG (niv 1-5), foxplayer-2.PNG (6-10) ... foxplayer-10.PNG (46-50)
+/* 24/12/2026 : Kitsune dans les deux fenêtres (message et analyse), toujours à la même forme que
+   dans le décor. Images légères et transparentes (images/fox-popup) : les grandes images avec
+   mix-blend-mode disparaissaient par moments sur iPhone. L'ancienne reste affichée tant que la
+   nouvelle n'est pas prête. */
+function kitsunePopupImages() {
+  let f = 0;
+  try { if (document.getElementById('fox3d-decor')) f = parseInt(sessionStorage.getItem('FOX_TEST_FORME') || '0', 10) || parseInt(localStorage.getItem('FOX_3D_PALIER') || '0', 10) || 0; } catch (_) {}
+  const pnj = document.getElementById('kitsune-svg');
+  if (!f && pnj) { const m = (pnj.getAttribute('src') || '').match(/foxplayer-(\d+)/); f = m ? +m[1] : (parseInt(pnj.getAttribute('data-tier') || '1', 10) || 1); }
+  f = Math.max(1, Math.min(10, f || 1));
+  if (kitsunePopupImages.f === f) return;
+  kitsunePopupImages.f = f;
+  const url = '../images/fox-popup/kitsune-' + f + '.webp', im = new Image();
+  im.onload = () => { if (kitsunePopupImages.f === f) ['pf-img', 'ka-img'].forEach(i => { const e = document.getElementById(i); if (e && e.getAttribute('src') !== url) e.src = url; }); };
+  im.onerror = () => { kitsunePopupImages.f = 0; };
+  im.src = url;
+}
+// Images attendues : foxplayer.webp (niv 1-5), foxplayer-2.webp (6-10) ... foxplayer-10.webp (46-50)
 function updatePNJLevel(level) {
   const lvl  = Math.max(1, level || 1);           // Pas de cap — Légende progression infinie
   const tier = Math.min(10, Math.ceil(Math.min(lvl, 50) / 5)); // tier 1-10 basé sur min(lvl,50)
   // Pas de log — appelé toutes les 5s via refreshHUD
-  const img  = tier === 1 ? '../images/foxplayer.PNG' : '../images/foxplayer-' + tier + '.PNG';
+  const img  = tier === 1 ? '../images/foxplayer.webp' : '../images/foxplayer-' + tier + '.webp';
   const pnj  = document.getElementById('kitsune-svg');
-  const foxImgPopup = document.querySelector('#popup-fox img[src*="foxplayer"]');
-  // Masquer fond noir : filter brightness + contrast
-  if (foxImgPopup) { 
-    foxImgPopup.style.filter = 'brightness(1.2) contrast(1.1)'; 
-    foxImgPopup.style.mixBlendMode = 'screen';
-    foxImgPopup.style.background = 'transparent';
-  }
-  const _fallbackImg = '../images/foxplayer.PNG';
+  const _fallbackImg = '../images/foxplayer.webp';
   // Précharger l'image une seule fois — puis appliquer aux deux éléments
   const _tryLoad = new Image();
   const _applyPNJ = (src) => {
@@ -8506,18 +8522,11 @@ function updatePNJLevel(level) {
         pnj.onerror = () => { pnj.style.display = ''; pnj.style.opacity = '1'; };
       }, 260);
     }
-    if (foxImgPopup) foxImgPopup.src = src;
   };
   _tryLoad.onload  = () => _applyPNJ(img);
   _tryLoad.onerror = () => _applyPNJ(_fallbackImg);
   if (pnj) { pnj.setAttribute('data-tier', tier); }
-  if (foxImgPopup) {
-    let size = 90;
-    if (tier >= 7) size = 130;
-    else if (tier >= 4) size = 110;
-    foxImgPopup.style.width = size + 'px';
-    foxImgPopup.style.height = size + 'px';
-  }
+  kitsunePopupImages();
   _tryLoad.src = img; // déclenche le chargement
 }
 
@@ -8573,6 +8582,8 @@ function showLevelUpAnim(level) {
 }
 
 function showBadgeUnlockAnim(badge) {
+  /* 25/12/2026 : la cinématique d'évolution d'abord, les trophées ensuite */
+  if (window.kitsuneCinema) { showBadgeUnlockAnim.att = (showBadgeUnlockAnim.att || 0) + 1; const n = showBadgeUnlockAnim.att; const essai = () => window.kitsuneCinema ? setTimeout(essai, 800) : setTimeout(() => showBadgeUnlockAnim(badge), 1200 + (n - 1) * 3000); setTimeout(essai, 800); return; }
   console.log('🏅🏅🏅 BADGE UNLOCK ANIMATION START:', badge.name);
   
   const rC = {common:'#b0b0b0', rare:'#5094ff', epic:'#a050ff', legendary:'#FFD700'};
