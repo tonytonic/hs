@@ -181,7 +181,7 @@ async function run(){
   else{var bad={http:[],cover:[],zoom:[]},q=html.slice(),wk=[];add(P,'run','Contrôle de '+html.length+' pages…','');render();
     for(var w=0;w<6;w++)wk.push((async function(){while(q.length){var f=q.shift();try{var rr=await fetch(f,{cache:'no-store'});var tx=await rr.text();
       if(!rr.ok||/<title>\s*Reconnexion/.test(tx))bad.http.push(f+' ('+rr.status+')');
-      var vp=(tx.match(/<meta[^>]*name=["']viewport["'][^>]*>/i)||[''])[0];if(/viewport-fit\s*=\s*cover/i.test(vp))bad.cover.push(f);
+      var vp=(tx.match(/<meta[^>]*name=["']viewport["'][^>]*>/i)||[''])[0];if(/viewport-fit\s*=\s*cover/i.test(vp)&&!/env\(\s*safe-area-inset-top/.test(tx))bad.cover.push(f); /* 23/12/2026 : plein écran voulu (la Saga) si la page laisse la place de l'heure */
       if(/v\.content\s*\+=\s*['"],\s*maximum-scale/.test(tx))bad.zoom.push(f);}catch(e){bad.http.push(f);}}})());
     await Promise.all(wk);RES=RES.filter(function(r){return r.st!=='run';});
     add(P,bad.http.length?'ko':'ok',(html.length-bad.http.length)+' / '+html.length+' pages répondent',bad.http.length?'Ne répondent pas :\n'+bad.http.join('\n'):'Toutes les pages de l\'appli sont accessibles.');
