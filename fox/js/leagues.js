@@ -4,16 +4,16 @@
 class LeagueSystem {
     constructor() {
         this.leagues = [
-            { id: 1, img: '../images/Bronze.PNG', name: 'Bronze', icon: '\uD83E\uDD49', minXP: 0, minLevel: 1, maxLevel: 5, color: '#CD7F32' },
-            { id: 2, img: '../images/Argent.PNG', name: 'Argent', icon: '\uD83E\uDD48', minXP: 5000, minLevel: 6, maxLevel: 10, color: '#C0C0C0' },
-            { id: 3, img: '../images/Or.PNG', name: 'Or', icon: '\uD83E\uDD47', minXP: 15000, minLevel: 11, maxLevel: 15, color: '#FFD700' },
-            { id: 4, img: '../images/Platine.PNG', name: 'Platine', icon: '\uD83D\uDC8E', minXP: 30000, minLevel: 16, maxLevel: 20, color: '#E5E4E2' },
-            { id: 5, img: '../images/Diamant.PNG', name: 'Diamant', icon: '\uD83D\uDCA0', minXP: 50000, minLevel: 21, maxLevel: 25, color: '#B9F2FF' },
-            { id: 6, img: '../images/Maitre.PNG', name: 'Maître', icon: '\uD83C\uDF1F', minXP: 70000, minLevel: 26, maxLevel: 30, color: '#FF6B9D' },
-            { id: 7, img: '../images/Grand_Maitre.PNG', name: 'Grand Maître', icon: '\uD83D\uDC51', minXP: 85000, minLevel: 31, maxLevel: 35, color: '#FFD700' },
-            { id: 8, img: '../images/Champion.PNG', name: 'Champion', icon: '\uD83D\uDD25', minXP: 95000, minLevel: 36, maxLevel: 40, color: '#FF4500' },
-            { id: 9, img: '../images/Heros.PNG', name: 'Héros', icon: '\u26A1', minXP: 105000, minLevel: 41, maxLevel: 45, color: '#00BFFF' },
-            { id: 10, img: '../images/Legende.PNG', name: 'Légende', icon: '\uD83C\uDFC6', minXP: 110000, minLevel: 46, maxLevel: Infinity, color: '#FF00FF' }
+            { id: 1, img: '../images/Bronze.webp', name: 'Bronze', icon: '\uD83E\uDD49', minXP: 0, minLevel: 1, maxLevel: 5, color: '#CD7F32' },
+            { id: 2, img: '../images/Argent.webp', name: 'Argent', icon: '\uD83E\uDD48', minXP: 5000, minLevel: 6, maxLevel: 10, color: '#C0C0C0' },
+            { id: 3, img: '../images/Or.webp', name: 'Or', icon: '\uD83E\uDD47', minXP: 15000, minLevel: 11, maxLevel: 15, color: '#FFD700' },
+            { id: 4, img: '../images/Platine.webp', name: 'Platine', icon: '\uD83D\uDC8E', minXP: 30000, minLevel: 16, maxLevel: 20, color: '#E5E4E2' },
+            { id: 5, img: '../images/Diamant.webp', name: 'Diamant', icon: '\uD83D\uDCA0', minXP: 50000, minLevel: 21, maxLevel: 25, color: '#B9F2FF' },
+            { id: 6, img: '../images/Maitre.webp', name: 'Maître', icon: '\uD83C\uDF1F', minXP: 70000, minLevel: 26, maxLevel: 30, color: '#FF6B9D' },
+            { id: 7, img: '../images/Grand_Maitre.webp', name: 'Grand Maître', icon: '\uD83D\uDC51', minXP: 85000, minLevel: 31, maxLevel: 35, color: '#FFD700' },
+            { id: 8, img: '../images/Champion.webp', name: 'Champion', icon: '\uD83D\uDD25', minXP: 95000, minLevel: 36, maxLevel: 40, color: '#FF4500' },
+            { id: 9, img: '../images/Heros.webp', name: 'Héros', icon: '\u26A1', minXP: 105000, minLevel: 41, maxLevel: 45, color: '#00BFFF' },
+            { id: 10, img: '../images/Legende.webp', name: 'Légende', icon: '\uD83C\uDFC6', minXP: 110000, minLevel: 46, maxLevel: Infinity, color: '#FF00FF' }
         ];
     }
 
