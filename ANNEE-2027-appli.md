@@ -8,6 +8,8 @@ Les outils qui lisent `SH.val(...)` suivent tout seuls : il suffit de changer `v
 
 ### Au 1er janvier 2027 (textes publiés en décembre)
 
+**Déjà prêt (25/12/2026)** : `pmss`, `pass`, `pss_journalier`, `ijss_max`, `ijss_plafond_mens`, `ijss_max_paternite`, `pee_abondement_max` et `perco_abondement_max` basculent tout seuls le 1er janvier (bloc `VALEURS_2027` de `outils/articles-loi.js`). Le SMIC ne change pas. Restent à vérifier en janvier : `tr_exo_max`, `saisie_majoration_charge`, `avantage_repas`, `ajpa_*`, `fmd_*`, le logement (avantages en nature), et les grilles 1516 et 1518 (bloc `prochain` de `GrillePaye/ccn-data.json`).
+
 | Clé | Valeur actuelle | Mise à jour | Source actuelle |
 |---|---|---|---|
 | `smic_h` | 12.51 €/h | 2026-12-01 | Décret n° 2026-1082 du 25/11/2026 — 3e revalorisation 2026 (+1,6 %). Pas forcément de nouvelle hausse au 01/01/2027 : vérifier |

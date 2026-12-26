@@ -1725,6 +1725,15 @@ try{var _eco=sessionStorage.getItem('ecoBack')==='1';sessionStorage.removeItem('
       <div style="color:rgba(255,255,255,0.6);font-size:11.5px;line-height:1.4;margin-bottom:14px;">Reprise dans tous les modules. GrillePaye s'ouvre directement dessus.</div>
       <div id="qsChoiceTitle" style="color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;">Où saisis-tu tes heures ?</div>
       <div id="qsOpts" style="display:grid;grid-template-columns:1fr;gap:8px;"></div>
+      <!-- 22/12/2026 : La Saga de Kitsune (js/saga-annonce.js) : activer ou couper les annonces, ouvrir le jeu -->
+      <div id="sagaReglages" hidden>
+      <div style="color:#fff;font-size:13px;font-weight:700;margin:14px 0 6px;">La Saga de Kitsune</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
+        <button type="button" class="qs-opt" id="sagaOpt" aria-pressed="false" onclick="sagaReglage(true)">🎬 Annonces</button>
+        <button type="button" class="qs-opt" onclick="location.href='fox/saga.html'">▶ Les épisodes</button>
+      </div>
+      <div style="color:rgba(255,255,255,0.6);font-size:11.5px;line-height:1.4;margin-top:6px;">Un petit film par semaine terminée, à partir du compteur annuel ou des heures mensualisées. Tes heures ne sont jamais modifiées. Annonces coupées, la Saga reste dans Fox.</div>
+      </div>
     </div>
   </div>
   <script>
@@ -4734,7 +4743,7 @@ function hasConsent(){
     fetch('outils/'+id+'-ok.txt', {method:'GET', cache:'no-store'})
       .then(function(r){
         var ct = (r.headers.get('content-type')||'').toLowerCase();
-        if(r.ok && ct.indexOf('text/html')<0){
+        if((r.ok && ct.indexOf('text/html')<0) || r.status>=500){   // 503 = pas de réseau (réponse du service worker) : la page est déjà dans le téléphone
           window.location.href = 'outils/'+id+'.html';
         } else {
           alert("Cet outil arrive bientôt — pas encore disponible.");
@@ -4762,7 +4771,7 @@ function hasConsent(){
       // Dernière version publiée dans nouveautes.html : à changer en même temps
       // que la ligne NV_SEEN tout en bas de nouveautes.html (01/10/2026 ; v10.11 le 02/10/2026 ; v10.12 le 04/10/2026 ; v10.13 et v10.14 le 27/10/2026 ; v10.15 et v10.16 le 01/11/2026 ; v10.17 et v10.18 le 02/11/2026 ; v10.19 le 03/11/2026 ; v10.20 le 06/11/2026 ; v10.21 le 08/11/2026 ; v10.22 le 09/11/2026 ; v10.23 le 10/11/2026 ; v10.24 et v10.25 le 11/11/2026 ; v10.26 le 17/11/2026 ; v10.27 le 19/11/2026 ; v10.28 le 24/11/2026 ; v10.29 le 26/11/2026 ; v10.30 le 01/12/2026 ; v10.31 le 03/12/2026 ; v10.32 le 08/12/2026 ; v10.33 et v10.34 le 11/12/2026 ; v10.35 et v10.36 le 14/12/2026, v10.37 le 15/12/2026, v10.38 le 21/12/2026, v10.39 le 22/12/2026).
       // Avant, le badge ne s'affichait qu'une seule fois dans la vie de l'appli.
-      var NV_DERNIERE = 'v10.39';
+      var NV_DERNIERE = 'v10.40';
       var badge = document.getElementById('badgeNew');
       if(badge && seen !== NV_DERNIERE){ badge.style.display='inline'; }
     }catch(e){}
@@ -5312,6 +5321,10 @@ function hasConsent(){
   if(!imgs.length)return go();setTimeout(go,250);var n=imgs.length;imgs.forEach(function(i){var f=function(){if(--n<=0)go();};i.addEventListener('load',f);i.addEventListener('error',f);});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montrer);else montrer();})();</script>
 <script src="js/diagnostic.js"></script>
+<!-- 22/12/2026 : La Saga de Kitsune, annonce d'un nouvel épisode (facultatif) -->
+<script src="js/hs-officiel.js"></script>
+<script src="js/saga-donnees.js"></script>
+<script src="js/saga-annonce.js"></script>
 <script>
 /* ══ MENU À TROIS VUES (08/11/2026) — cahier des charges « Menu à trois vues » ══════════
    • MENU_VUE (localStorage) = 'tout' | 'calc' | 'droit'. Vue Tout = le menu d'avant, inchangé.

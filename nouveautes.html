@@ -60,11 +60,62 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
      ════════════════════════════════════════════════════════════ -->
 
 <!-- ═══ VERSION LA PLUS RÉCENTE — TOUJOURS EN PREMIER ═══ -->
+<!-- La Saga : ce bloc s'affiche tout seul à partir du 1er janvier 2027 -->
+<div class="version" id="nv-saga" hidden>
+  <div class="v-head">
+    <span class="v-date">1er janvier 2027</span>
+    <span class="v-num">Bonne année</span>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>La Saga de Kitsune</b>. Chaque semaine terminée devient un petit dessin animé, choisi d'après tes heures : une aventure après une semaine d'heures sup, un moment calme sinon. Kitsune évolue avec toi, avec une cinématique différente à chaque nouvelle forme, et tes badges deviennent des cartes. C'est facultatif, et tes heures ne sont jamais modifiées. Tu la retrouves dans Fox. <span class="v-tag tag-new">Nouveau</span></div>
+  </div>
+</div>
+<script>if(new Date()>=new Date(2027,0,1))document.getElementById('nv-saga').hidden=false;</script>
+
+<div class="version">
+  <div class="v-head">
+    <span class="v-date">25 décembre 2026</span>
+    <span class="v-num">v10.40</span>
+    <span class="v-new-badge">NOUVEAU</span>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Compteur annuel : une deuxième barre de contingent</b>. Le contingent de ta convention et le contingent légal ne comptent pas toujours les mêmes heures : une heure sup payée entièrement en repos ne compte pas dans le contingent légal. Le compteur annuel affiche maintenant les deux, avec le détail du calcul. <span class="v-tag tag-new">Nouveau</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Fox : la bonne forme de Kitsune partout</b>. Kitsune apparaît tout de suite à ton niveau à l'ouverture de Fox, et aussi dans ses fenêtres de messages et d'analyse, où il restait à sa première forme ou disparaissait sur iPhone. <span class="v-tag tag-fix">Correction</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Fox s'ouvre plus vite</b>. Les images de Kitsune, des ligues et des trophées sont beaucoup plus légères, avec le même dessin. Les trophées se chargent quand tu les regardes. <span class="v-tag tag-fix">Amélioration</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Les plafonds de 2027 sont prêts</b>. Le 1er janvier, l'appli passe toute seule au nouveau plafond de la Sécurité sociale (4 075 € par mois, arrêté du 18 novembre 2026) et au nouveau maximum d'indemnités maladie (43,67 € par jour). Le SMIC reste à 12,51 €. <span class="v-tag tag-legal">Légal</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Accident du travail à partir de 2027</b>. Pour un accident ou une maladie professionnelle survenu à partir du 1er janvier 2027, les indemnités sont versées 4 ans au plus. C'est dans l'outil Accident du travail, avec les nouveaux plafonds. <span class="v-tag tag-legal">Légal</span></div>
+  </div>
+
+  <div class="item">
+    <div class="dot"></div>
+    <div class="txt"><b>Travailler en étant à la retraite</b>. Si ta première retraite commence à partir du 1er janvier 2027, les règles changent : 7 000 € brut par an sans effet sur ta pension entre l'âge légal et 67 ans. L'outil Cumul emploi-retraite explique les trois cas. <span class="v-tag tag-legal">Légal</span></div>
+  </div>
+</div>
+
 <div class="version">
   <div class="v-head">
     <span class="v-date">22 décembre 2026</span>
     <span class="v-num">v10.39</span>
-    <span class="v-new-badge">NOUVEAU</span>
   </div>
 
   <div class="item">
@@ -1373,7 +1424,7 @@ body{font-family:-apple-system,'Manrope',sans-serif;background:var(--ink);color:
 <script>
 // Marquer comme vu quand l'utilisateur ouvre la page
 /* La version lue (et plus seulement « déjà vu ») : le badge du menu revient à chaque nouvelle version. */
-try{ localStorage.setItem('NV_SEEN','v10.39'); }catch(e){}
+try{ localStorage.setItem('NV_SEEN','v10.40'); }catch(e){}
 </script>
 </body>
 </html>
