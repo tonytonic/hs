@@ -341,10 +341,11 @@ select.ip{-webkit-appearance:none;appearance:none;overflow:hidden;white-space:no
       <div class="field">
         <label>Date de l'accident ou de la maladie professionnelle</label>
         <select class="ip" id="fDateAT" aria-label="Date de l'accident ou de la maladie professionnelle">
-          <option value="apres">À partir du 1er novembre 2026</option>
+          <option value="2027">À partir du 1er janvier 2027</option>
+          <option value="apres" selected>Du 1er novembre au 31 décembre 2026</option>
           <option value="avant">Avant le 1er novembre 2026</option>
         </select>
-        <div class="hint">Le plafond a fortement baissé pour les accidents et maladies professionnelles survenus depuis le 1er novembre 2026 (décret n° 2026-909 du 30 septembre 2026).</div>
+        <div class="hint">Le plafond a fortement baissé pour les accidents et maladies professionnelles survenus depuis le 1er novembre 2026 (décret n° 2026-909 du 30 septembre 2026). À partir du 1er janvier 2027, les indemnités sont aussi limitées à 4 ans.</div>
       </div>
       <div class="field">
         <label>Période d'arrêt</label>
@@ -392,8 +393,9 @@ select.ip{-webkit-appearance:none;appearance:none;overflow:hidden;white-space:no
     </div></div>
   </div>
 
-  <div class="note"><span data-art="L411-1"></span> à <span data-art="L452-5"></span> · <span data-art="L461-1"></span> à <span data-art="L461-7"></span> — Conforme au Code de la sécurité sociale, à jour novembre 2026.<br>
-    IJ AT/MP : 60 % du salaire journalier du 1er au 28e jour, puis 80 %, sans délai de carence. Pour un accident ou une maladie professionnelle survenu depuis le 1er novembre 2026, le salaire pris en compte est limité à 108,62 € par jour (0,226 % du plafond annuel de la Sécurité sociale), soit environ <b>3 300 € brut par mois</b> : en dessous, rien ne change ; au-dessus, l'IJ est bloquée à <b>65,17 €/j</b> puis <b>86,90 €/j</b> (<span data-art="R433-2"></span>, décret n° 2026-909). Avant cette date : 240,49 €/j puis 320,66 €/j.<br>
+  <div class="note"><span data-art="L411-1"></span> à <span data-art="L452-5"></span> · <span data-art="L461-1"></span> à <span data-art="L461-7"></span> — Conforme au Code de la sécurité sociale, à jour décembre 2026.<br>
+    IJ AT/MP : 60 % du salaire journalier du 1er au 28e jour, puis 80 %, sans délai de carence. Pour un accident ou une maladie professionnelle survenu depuis le 1er novembre 2026, le salaire pris en compte est limité à 108,62 € par jour (0,226 % du plafond annuel de la Sécurité sociale), soit environ <b>3 300 € brut par mois</b> : en dessous, rien ne change ; au-dessus, l'IJ est bloquée à <b>65,17 €/j</b> puis <b>86,90 €/j</b> (<span data-art="R433-2"></span>, décret n° 2026-909). Avant cette date : 240,49 €/j puis 320,66 €/j. Accident ou maladie survenu à partir du 1er janvier 2027 : le plafond suit celui de la Sécurité sociale (48 900 € en 2027), soit 66,31 €/j puis 88,41 €/j.<br>
+    <b>Durée limitée à 4 ans :</b> pour un accident du travail ou une maladie professionnelle survenu à partir du 1er janvier 2027, les indemnités journalières sont versées pendant 4 ans au plus. Une reprise du travail d'au moins un an ouvre une nouvelle période de 4 ans (décret n° 2026-501 du 12 juin 2026). Les accidents d'avant 2027 ne sont pas concernés.<br>
     🦺 Tout reste sur ton appareil.
     <button onclick="resetState()" style="background:none;border:none;color:var(--faded);font-size:11px;cursor:pointer;text-decoration:underline;margin-top:10px;">🔄 Réinitialiser</button></div>
   <div class="foot">Outil indicatif & pédagogique · Seule la CPAM fait foi pour la reconnaissance et l'indemnisation</div>
@@ -438,13 +440,13 @@ function calcIndem(){
   // Depuis le décret n° 2026-909 du 30/09/2026 : 0,226 % du PASS (108,62 €/j) pour les AT/MP survenus
   // à compter du 01/11/2026 ; avant : 0,834 % du PASS (400,82 €/j).
   var dateAT = ($('fDateAT') && $('fDateAT').value) || 'apres';
-  var plafond = dateAT==='avant' ? (per==='j1_28' ? 240.49 : 320.66) : (per==='j1_28' ? 65.17 : 86.90);
+  var plafond = dateAT==='avant' ? (per==='j1_28' ? 240.49 : 320.66) : dateAT==='2027' ? (per==='j1_28' ? 66.31 : 88.41) : (per==='j1_28' ? 65.17 : 86.90);  // 2027 : 0,226 % de 48 900 € = 110,51 €/j
   var ijBrute = sal * taux;
   var ij = Math.min(ijBrute, plafond);
   $('rIJ').textContent = eur(ij)+' / jour';
   $('rIJDetail').textContent = eur(sal)+'/j × '+(taux*100)+'% · '+
     (per==='j1_28'?'Jours 1 à 28':'À partir du 29e jour') +
-    (ijBrute>plafond ? ' · plafond légal '+eur(plafond)+'/j appliqué ('+(dateAT==='avant'?'AT/MP survenu avant le 01/11/2026':'AT/MP survenu depuis le 01/11/2026')+' ; calcul théorique : '+eur(ijBrute)+')' : '');
+    (ijBrute>plafond ? ' · plafond légal '+eur(plafond)+'/j appliqué ('+(dateAT==='avant'?'AT/MP survenu avant le 01/11/2026':dateAT==='2027'?'AT/MP survenu depuis le 01/01/2027':'AT/MP survenu en novembre ou décembre 2026')+' ; calcul théorique : '+eur(ijBrute)+')' : '');
   $('rTaux').textContent = (taux*100)+'%';
   $('indemResults').style.display='block';
 }

@@ -124,13 +124,13 @@
     /* ----- Plafonds Sécurité sociale (arrêté du 22 décembre 2025) ----- */
     pmss:          { v: 4005,     u: '€/mois', maj: '2026-01-01', src: 'Arrêté 22/12/2025' },
     pass:          { v: 48060,    u: '€/an',   maj: '2026-01-01', src: '12 × PMSS' },
-    pss_journalier:{ v: 222,      u: '€/jour', maj: '2026-01-01', src: 'PMSS / ~18 (plafond journalier)' },
+    pss_journalier:{ v: 220,      u: '€/jour', maj: '2026-01-01', src: 'Arrêté du 22/12/2025' },
     pss_horaire:   { v: 30,       u: '€/h',    maj: '2026-01-01', src: 'plafond horaire SS' },
 
     /* ----- IJSS maladie (plafond suit le SMIC avec 1 mois de décalage) ----- */
     ijss_taux:        { v: 0.50,   u: '',        maj: '—',          src: '50 % du SJB' },
     ijss_plafond_smic:{ v: 1.4,    u: '× SMIC',  maj: '2025-04-01', src: 'décret 2025-160 (était 1,8)' },
-    ijss_max:         { v: 42.97,  u: '€/jour',  maj: '2026-07-01', src: '1,4 × SMIC 1867,02 — arrêts du 1er juillet au 31 décembre 2026 (le plafond suit le SMIC du dernier jour du mois précédant l\'arrêt). Arrêts à partir du 1er janvier 2027 : ≈ 43,67 €/j (1,4 × 1 897,35 €) — à basculer au 01/01/2027' },
+    ijss_max:         { v: 42.97,  u: '€/jour',  maj: '2026-07-01', src: '1,4 × SMIC 1867,02 — arrêts du 1er juillet au 31 décembre 2026 (le plafond suit le SMIC du dernier jour du mois précédant l\'arrêt). Arrêts à partir du 1er janvier 2027 : ≈ 43,67 €/j (1,4 × 1 897,35 €) — bascule automatique (VALEURS_2027)' },
     ijss_max_sem1:    { v: 41.95,  u: '€/jour',  maj: '2026-02-01', src: 'plafond janv.-juin 2026 (SMIC 1823,03)' },
     ijss_plafond_mens:{ v: 2613.83,u: '€/mois',  maj: '2026-07-01', src: '1,4 × SMIC mensuel 1 867,02 — arrêts jusqu\'au 31/12/2026 ; 2 656,29 € pour les arrêts à partir du 01/01/2027 (SMIC 1 897,35 €)' },
     ijss_carence:     { v: 3,      u: 'jours',   maj: '—',          src: 'carence Sécu maladie ordinaire' },
@@ -193,6 +193,25 @@
     participation_anciennete_max:{ v: 3, u: 'mois', maj: '—',       src: 'ancienneté max exigible (Art. L3342-1)' },
     csg_crds_chomage: { v: 6.7,    u: '%',       maj: '—',          src: 'CSG 6,2 % + CRDS 0,5 %' }
   };
+
+  /* ----- VALEURS 2027 DÉJÀ PUBLIÉES (25/12/2026) : elles s'appliquent toutes seules le 1er janvier 2027 -----
+     Plafond : arrêté du 18/11/2026 (JO 28/11/2026). IJSS maladie : 1,4 × SMIC du 1er décembre 2026.
+     Le SMIC ne change pas au 1er janvier 2027 (12,51 € depuis le 1er décembre 2026). */
+  var VALEURS_2027 = {
+    pmss:                 { v: 4075,    src: 'Arrêté du 18/11/2026 (JO 28/11/2026)' },
+    pass:                 { v: 48900,   src: '12 × PMSS' },
+    pss_journalier:       { v: 224,     src: 'Arrêté du 18/11/2026 (JO 28/11/2026)' },
+    pee_abondement_max:   { v: 3912,    src: '8 % PASS — PEE' },
+    perco_abondement_max: { v: 7824,    src: '16 % PASS — PERCO/PER collectif' },
+    ijss_max:             { v: 43.67,   src: '1,4 × SMIC 1 897,35 € × 3 ÷ 91,25 × 50 % — arrêts à partir du 01/01/2027' },
+    ijss_plafond_mens:    { v: 2656.29, src: '1,4 × SMIC mensuel 1 897,35 € — arrêts à partir du 01/01/2027' },
+    ijss_max_paternite:   { v: 105.84,  src: 'PMSS 4 075 € × 3 ÷ 91,25, moins 21 %' }
+  };
+  if (new Date() >= new Date(2027, 0, 1)) {
+    Object.keys(VALEURS_2027).forEach(function (k) {
+      VALEURS[k].v = VALEURS_2027[k].v; VALEURS[k].src = VALEURS_2027[k].src; VALEURS[k].maj = '2027-01-01';
+    });
+  }
 
 
   /* ──────────────────────────────────────────────────────────────────────
