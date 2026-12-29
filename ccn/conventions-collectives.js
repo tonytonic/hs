@@ -706,7 +706,7 @@ const CCN_ALIASES = [
   {i:897,b:null,n:"Services de santé au travail interentreprises",s:"Santé travail",g:"DC",fj:false},
   {i:915,b:null,n:"Expertises évaluations industrielles commerciales",s:"Expertise évaluation",g:"DC",fj:false,x:{contingent:240, src:'art. 21 : 240 h'}},
   {i:959,b:null,n:"Laboratoires analyses médicales extra-hospitaliers",s:"Biologie médicale labo",g:"DC",fj:false,x:{contingent:130, src:'art. 9.1.3.2 : 130 h (150 h laboratoires de moins de 8 ETP)'}},
-  {i:3254,b:null,n:"Boucherie-Poissonnerie",s:"Boucherie poissonnerie",g:"DC",fj:false},
+  {i:3254,b:null,n:"Boucherie-Poissonnerie",s:"Boucherie poissonnerie",g:"DC",fj:false,x:{contingent:270, src:'art. 78 : 270 h en boucherie (poissonnerie : 360 h, art. 101)'}},
   {i:998,b:null,n:"Exploitation équipements thermiques génie climatique",s:"Génie climatique exploitation",g:"DC",fj:false},
   {i:1043,b:null,n:"Gardiens concierges employés immeubles résidences",s:"Gardiennage immeuble",g:"DC",fj:false},
   {i:1077,b:null,n:"Négoce industrie produits sol engrais",s:"Négoce agricole",g:"DC",fj:false},
