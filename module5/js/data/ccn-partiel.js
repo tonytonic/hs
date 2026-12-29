@@ -199,7 +199,7 @@ const CCN_PARTIEL_ALIASES = [
   {i:394,n:"Employés de la presse quotidienne parisienne",s:"Presse parisienne employés",g:"DC",cap:0.1,fj:false},
   {i:405,n:"Établissements médico-sociaux UNISSS FFESCPE (enfants, adolescents)",s:"Médico-social enfants",g:"DC",cap:0.1,fj:false},
   {i:509,n:"Cadres administratifs de la presse quotidienne parisienne",s:"Presse parisienne administratifs",g:"DC",cap:0.1,fj:false},
-  {i:3251,n:"Bijouterie, joaillerie, orfèvrerie",s:"Bijouterie joaillerie",g:"DC",cap:0.1,fj:false},
+  {i:3251,n:"Bijouterie, joaillerie, orfèvrerie",s:"Bijouterie joaillerie",g:"DC",cap:0.33,fj:true,x:{rate1:0.25,rate2:0.25,src:'accord du 3/10/2023 art. 18 : jusqu\'au tiers du contrat, +25 % dès la 1re heure'}},
   {i:675,n:"Maisons à succursales de vente au détail d'habillement",s:"Habillement succursales",g:"DC",cap:0.33,fj:false},
   {i:783,n:"Centres d'hébergement et de réadaptation sociale (CHRS, SOP)",s:"Hébergement réadaptation sociale",g:"DC",cap:0.1,fj:false},
   {i:1031,n:"Fédération nationale des associations familiales rurales (FNAFR)",s:"Associations familiales rurales",g:"DC",cap:0.1,fj:false},
