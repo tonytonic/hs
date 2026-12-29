@@ -1609,7 +1609,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
   <div class="role-wrap">
     <div class="role-logo-circle"><span class="role-logo-l">L</span></div>
     <div class="role-logo">Lumina</div>
-    <div class="role-sub">Conventions Collectives · SMIC 1 867 € · 01/06/2026</div>
+    <div class="role-sub">Conventions Collectives · SMIC <span id="role-smic">1 897 €</span> · <span id="role-smic-date">01/12/2026</span></div>
     <div class="role-cards">
 
       <div class="role-card" onclick="setRole('salarie')">
@@ -1654,11 +1654,11 @@ body { padding-top: env(safe-area-inset-top) !important; }
     <div style="font-size:1.1rem;font-weight:700;color:var(--shine);margin-bottom:16px;letter-spacing:-.01em">🔐 Lumina — Informations importantes</div>
     <div style="font-size:.82rem;color:var(--pi);line-height:1.65;margin-bottom:14px">
       <div style="display:flex;gap:10px;margin-bottom:10px"><span>🔒</span><div><strong style="color:var(--shine)">Zéro collecte</strong><br>Toutes les données restent <strong>exclusivement dans votre navigateur</strong>. Rien n'est transmis.</div></div>
-      <div style="display:flex;gap:10px;margin-bottom:10px"><span>📅</span><div><strong style="color:var(--shine)">Directive EU 2023/970</strong><br>Transposition obligatoire avant le 7 juin 2026. Lumina intègre ces obligations.</div></div>
+      <div style="display:flex;gap:10px;margin-bottom:10px"><span>📅</span><div><strong style="color:var(--shine)">Directive EU 2023/970</strong><br>La France devait la transposer avant le 7 juin 2026. La loi n'est pas encore votée : Lumina présente ces règles à titre d'information.</div></div>
       <div style="display:flex;gap:10px;margin-bottom:10px"><span>⚖️</span><div><strong style="color:var(--shine)">Périmètre légal</strong><br>Outil d'aide à la décision — il constate, il ne décide pas.</div></div>
       <div style="display:flex;gap:10px;margin-bottom:10px;background:rgba(245,166,35,.10);border:1px solid var(--orb);border-radius:10px;padding:10px"><span>📌</span><div><strong style="color:var(--shine)">Montants à titre indicatif</strong><br>Les minima et écarts affichés sont des <strong>repères</strong>, pas une analyse juridique de votre situation. Avant toute démarche (réclamation, courrier, saisine), <strong>vérifiez vous-même</strong> la donnée sur l'avenant officiel de votre convention (Légifrance / BOCC) et, en cas de doute, rapprochez-vous d'un représentant du personnel, d'un syndicat, de l'inspection du travail ou d'un conseil juridique. Lumina ne se substitue pas à ces interlocuteurs.</div></div>
       <div style="color:var(--sa);font-size:.75rem;border-top:1px solid rgba(74,127,200,.2);padding-top:10px;margin-top:10px">
-        <strong>Sources :</strong> Légifrance, BOCC, avenants de branche. Données arrêtées au <strong>juin 2026</strong>.<br>
+        <strong>Sources :</strong> Légifrance, BOCC, avenants de branche. Données arrêtées au <strong id="gp-maj">décembre 2026</strong>.<br>
         <strong>Mise à jour :</strong> via fichier <code style="font-size:.72rem">ccn-data.json</code> hébergé par l'administrateur.
       </div>
     </div>
@@ -1680,7 +1680,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
       <div class="brand-name">Lumina</div>
     </div>
     <div class="hdr-center">
-      <div class="hdr-meta">Données locales · 292 CCN · juillet 2026</div>
+      <div class="hdr-meta">Données locales · grilles de décembre 2026</div>
       <div id="status-pill" class="status-pill">
         <span class="status-dot"></span>
         <span id="sync-tag" class="sync-tag-inline">Chargement…</span>
@@ -1695,8 +1695,8 @@ body { padding-top: env(safe-area-inset-top) !important; }
         <div class="smic-block">
         <div class="smic-label">SMIC
     </div>
-        <div id="smic-tag" class="smic-value">1 867 €</div>
-        <div class="smic-date">01/06/2026</div>
+        <div id="smic-tag" class="smic-value">1 897 €</div>
+        <div class="smic-date">01/12/2026</div>
       </div>
     </div>
   </div>
@@ -1750,7 +1750,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
 
 <!-- DIRECTIVE -->
 <div class="panel" id="panel-directive">
-  <div class="al aor"><span class="aico">⚡</span><div><div class="at">Directive EU 2023/970 — Transposition avant le 7 juin 2026</div>Anticipez dès maintenant pour éviter toute sanction.</div></div>
+  <div class="al aor"><span class="aico">⚡</span><div><div class="at">Directive EU 2023/970 — Loi française pas encore votée</div>La date limite du 7 juin 2026 est passée. Le projet de loi est au Sénat : ces obligations peuvent encore changer.</div></div>
   <div class="card">
     <div class="card-t">🏢 Profil entreprise</div>
     <div class="fg">
@@ -1762,7 +1762,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
   <div id="dir-result" style="display:none">
     <div id="dir-score"></div>
     <div class="card"><div class="card-t">📋 Obligations applicables</div><div id="dir-obs"></div>
-      <div class="disc">Dir. UE 2023/970 · Transposition FR avant 7 juin 2026 · Consultez un juriste social.</div>
+      <div class="disc">Dir. UE 2023/970 · Transposition française en attente (projet de loi au Sénat) · Consultez un juriste social.</div>
     </div>
     <div class="card"><div class="card-t">📅 Plan de conformité</div><div id="dir-cal"></div></div>
   </div>
@@ -1804,7 +1804,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
     <div id="c-tag" style="display:none;margin-bottom:9px"></div>
     <div class="fg">
       <div class="fld"><label class="lbl">Niveau / Coefficient</label><select class="sel" id="c-niv"><option value="">— Sélectionner la CCN d’abord —</option></select></div>
-      <div class="fld"><label class="lbl">Salaire brut mensuel salarié (€)</label><input type="number" class="inp" id="c-sal" placeholder="Ex : 1 867 €" min="0" step="10"></div>
+      <div class="fld"><label class="lbl">Salaire brut mensuel salarié (€)</label><input type="number" class="inp" id="c-sal" placeholder="Ex : 1 897 €" min="0" step="10"></div>
     </div>
     <button class="btn bp" id="c-calc">Comparer →</button>
   </div>
@@ -1819,7 +1819,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
   <div class="card" id="man-calc-card">
     <div class="card-t">💶 Calcul de référence salariale</div>
     <div class="fg">
-      <div class="fld"><label class="lbl">Salaire de référence brut mensuel (€)</label><input type="number" class="inp" id="man-ref" placeholder="Ex : 1 867 €" min="0" step="10"></div>
+      <div class="fld"><label class="lbl">Salaire de référence brut mensuel (€)</label><input type="number" class="inp" id="man-ref" placeholder="Ex : 1 897 €" min="0" step="10"></div>
       <div class="fld"><label class="lbl">Catégorie du poste</label><select class="sel" id="man-cat"><option>Ouvrier(ère)</option><option>Employé(e)</option><option>Technicien(ne) / AM</option><option>Cadre</option><option>Cadre dirigeant(e)</option></select></div>
     </div>
     <div class="fg">
@@ -2005,7 +2005,7 @@ body { padding-top: env(safe-area-inset-top) !important; }
         <div class="fld"><label class="lbl">Identifiant</label><input type="text" class="inp" id="tp-nom" placeholder="Salarié·e 01"></div>
         <div class="fld"><label class="lbl">Genre déclaré</label><select class="sel" id="tp-sex"><option value="N">Non renseigné</option><option value="H">Homme</option><option value="F">Femme</option></select></div>
         <div class="fld"><label class="lbl">Poste</label><input type="text" class="inp" id="tp-poste" placeholder="Ex : Conducteur(rice) SPL"></div>
-        <div class="fld"><label class="lbl">Salaire brut mensuel (€)</label><input type="number" class="inp" id="tp-sal" placeholder="Ex : 1 867 €" min="0" step="10"></div>
+        <div class="fld"><label class="lbl">Salaire brut mensuel (€)</label><input type="number" class="inp" id="tp-sal" placeholder="Ex : 1 897 €" min="0" step="10"></div>
         <div class="fld"><label class="lbl">Groupe de comparaison</label><input type="text" class="inp" id="tp-grp" placeholder="Ex : Logistique, Admin, Production"></div>
         <div class="fld"><label class="lbl">Coefficient CCN</label><input type="number" class="inp" id="tp-coef" placeholder="138" min="0"></div>
       </div>
@@ -2381,6 +2381,8 @@ function updateSmicPill(){
   // Aussi mettre à jour la date si élément séparé
   const dt=document.querySelector(".smic-date");
   if(dt&&SDATE)dt.textContent=SDATE;
+  const rs=document.getElementById("role-smic"),rd=document.getElementById("role-smic-date");
+  if(rs)rs.textContent=fmt(SMIC);if(rd&&SDATE)rd.textContent=SDATE;
 }
 const ST_LBL={real:"🟢 Vérifiée",verified:"🟢 Vérifiée",national:"🔵 Nationale",estimated:"🟠 Estimée",structured:"🟠 Indicative"};
 const ST_DOT={verified:"sv",national:"sn",estimated:"se",custom:"sc"};
@@ -2641,13 +2643,13 @@ document.querySelectorAll("#sect-pills .pill").forEach(p=>{
 
 // === DIRECTIVE EU ===
 const OBS=[
-  {ico:"📋",t:"Transparence avant embauche",d:"Communiquer fourchette salariale dans les offres ou avant le 1er entretien.",seuil:0,dl:"7 juin 2026",art:"Art. 5"},
-  {ico:"🚫",t:"Interdiction historique salarial",d:"Interdire de demander le salaire passé aux candidats.",seuil:0,dl:"7 juin 2026",art:"Art. 5 §2"},
-  {ico:"⚖️",t:"Critères objectifs de rémunération",d:"Définir des critères neutres en matière de genre.",seuil:0,dl:"7 juin 2026",art:"Art. 6"},
-  {ico:"📩",t:"Droit d’information salarial",d:"Permettre d’obtenir les niveaux de rémunération par catégorie et sexe.",seuil:0,dl:"7 juin 2026",art:"Art. 7"},
-  {ico:"⚡",t:"Renforcement des voies de recours",d:"Mécanismes de réparation et inversion de la charge de la preuve.",seuil:0,dl:"7 juin 2026",art:"Art. 16-22"},
-  {ico:"📊",t:"Rapport écart H/F annuel",d:"Publication annuelle de l’écart H/F par catégorie.",seuil:50,dl:"Juin 2027",art:"Art. 9"},
-  {ico:"📑",t:"Rapport détaillé (déciles)",d:"Rapport triennal : déciles, médiane, rémunérations variables.",seuil:100,dl:"Juin 2027",art:"Art. 9 §2"},
+  {ico:"📋",t:"Transparence avant embauche",d:"Communiquer fourchette salariale dans les offres ou avant le 1er entretien.",seuil:0,dl:"Loi en attente",art:"Art. 5"},
+  {ico:"🚫",t:"Interdiction historique salarial",d:"Interdire de demander le salaire passé aux candidats.",seuil:0,dl:"Loi en attente",art:"Art. 5 §2"},
+  {ico:"⚖️",t:"Critères objectifs de rémunération",d:"Définir des critères neutres en matière de genre.",seuil:0,dl:"Loi en attente",art:"Art. 6"},
+  {ico:"📩",t:"Droit d’information salarial",d:"Permettre d’obtenir les niveaux de rémunération par catégorie et sexe.",seuil:0,dl:"Loi en attente",art:"Art. 7"},
+  {ico:"⚡",t:"Renforcement des voies de recours",d:"Mécanismes de réparation et inversion de la charge de la preuve.",seuil:0,dl:"Loi en attente",art:"Art. 16-22"},
+  {ico:"📊",t:"Rapport écart H/F annuel",d:"Publication annuelle de l’écart H/F par catégorie.",seuil:50,dl:"Date fixée par la loi",art:"Art. 9"},
+  {ico:"📑",t:"Rapport détaillé (déciles)",d:"Rapport triennal : déciles, médiane, rémunérations variables.",seuil:100,dl:"Date fixée par la loi",art:"Art. 9 §2"},
   {ico:"🔍",t:"Audit conjoint obligatoire",d:"Si écart > 5 %, audit conjoint dans les 6 mois.",seuil:250,dl:"6 mois après rapport",art:"Art. 10"},
 ];
 document.getElementById("dir-btn")?.addEventListener("click",()=>{
@@ -2673,10 +2675,10 @@ document.getElementById("dir-btn")?.addEventListener("click",()=>{
   const cs=[
     {n:1,l:"Définir les critères de rémunération",d:"Maintenant",c:false},
     {n:2,l:"Mettre à jour les offres avec fourchettes salariales",d:"Maintenant",c:false},
-    {n:3,l:"Former RH et managers",d:"Avant juin 2026",c:false},
-    {n:4,l:"Transposition droit français",d:"7 juin 2026",c:true},
-    ...(eff>=50?[{n:5,l:"1ère publication rapport écart H/F",d:"Juin 2027",c:false}]:[]),
-    ...(eff>=100?[{n:6,l:"Rapport détaillé (déciles, médiane)",d:"Juin 2027",c:false}]:[]),
+    {n:3,l:"Former RH et managers",d:"Dès que possible",c:false},
+    {n:4,l:"Transposition droit français",d:"En attente (prévue pour le 7 juin 2026)",c:true},
+    ...(eff>=50?[{n:5,l:"1ère publication rapport écart H/F",d:"Date fixée par la loi",c:false}]:[]),
+    ...(eff>=100?[{n:6,l:"Rapport détaillé (déciles, médiane)",d:"Date fixée par la loi",c:false}]:[]),
     ...(eff>=250?[{n:"!",l:"Audit conjoint si écart > 5 %",d:"6 mois après rapport",c:true}]:[]),
   ];
   document.getElementById("dir-cal").innerHTML=cs.map(s=>`<div class="cali"><div class="caln${s.c?" crit":""}">${s.n}</div><div><div class="calt">${s.l}</div><div class="cald">📅 ${s.d}</div></div></div>`).join("");
@@ -4929,7 +4931,7 @@ body.tuto-open { overflow: hidden; }
       <div class="tuto-body">
         Onglet <strong>Écart H/F</strong> — entrez les salaires de plusieurs collaborateurs (sexe, poste, salaire).<br><br>
         Lumina calcule l'<strong>indice d'égalité salariale</strong> et détecte les écarts injustifiés entre hommes et femmes.<br><br>
-        <strong>Conforme à la Directive EU 2023/970</strong> — transposition obligatoire avant le 7 juin 2026.
+        <strong>Inspiré de la Directive EU 2023/970</strong>, que la France n'a pas encore transposée.
         <div class="tuto-tip">💡 Les données restent exclusivement dans votre navigateur. Rien n'est transmis.</div>
       </div>
     </div>
@@ -4941,8 +4943,8 @@ body.tuto-open { overflow: hidden; }
         <span class="tuto-chevron">▶</span>
       </div>
       <div class="tuto-body">
-        La directive européenne sur la <strong>transparence des rémunérations</strong> est applicable en France dès le <strong>7 juin 2026</strong>.<br><br>
-        <strong>Ce qu'elle impose :</strong>
+        La directive européenne sur la <strong>transparence des rémunérations</strong> devait être transposée en France avant le <strong>7 juin 2026</strong>. Fin 2026, la loi n'est pas encore votée.<br><br>
+        <strong>Ce qu'elle prévoit :</strong>
         <ul>
           <li>Publier les fourchettes salariales dans les offres d'emploi</li>
           <li>Communiquer les critères de rémunération aux salariés</li>
