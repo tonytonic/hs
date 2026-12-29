@@ -3438,7 +3438,9 @@ function closeTip(){
     var now=new Date(),y=parseInt(m2ExoDe(m2MoisAuj()),10),cur=parseInt(currentYear,10);
     var choisie=!!localStorage.getItem(ACTIVE_YEAR_KEY);
     var finD=finDecembre(cur),nx=cur+1;
-    if(iso(now)>finD){
+    /* 29/12/2026 : rien de saisi (nouvel utilisateur) : pas de « exercice terminé » */
+    var riens=!m2BilanLignes(String(cur));try{if(riens)riens=!m2BilanLignes(String(cur-1));}catch(e){}
+    if(iso(now)>finD&&!riens){
       if(localStorage.getItem('M2_ANNEE_PLUS_TARD')===iso(now)){el.style.display='none';return;}
       el.innerHTML='📅 <b>Ton exercice '+cur+' est terminé</b> (dernière clôture le '+frD(finD)+').<br>Les heures à partir du lendemain vont dans l\'exercice '+nx+'. Tu choisiras tes dates de clôture à l\'ouverture.'+
         '<div style="display:flex;gap:8px;margin-top:10px">'+bouton('Ouvrir '+nx,'m2BilanPuisOuvrir()',true)+bouton('Plus tard','m2PlusTardAnnee()',false)+'</div>'+
