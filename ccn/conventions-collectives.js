@@ -369,12 +369,12 @@ const REGLES_HS = {
   },
 
   BOULAN329: {
-    id:'BOULAN329', nom:'Boulangerie artisanale — contingent 329h',
+    id:'BOULAN329', nom:'Boulangerie artisanale — contingent 220h',
     seuil:35, taux1:25, palier1:8, taux_inter:null, palier_inter:null, taux2:50,
-    contingent:329, maxHebdo:48, debutSemaine:1,
+    contingent:220, maxHebdo:48, debutSemaine:1,
     feriesChomes: 1, feriesMajoration: 0,
     feries1erMaiMajoration: 100, feriesAlsaceMoselle: false,
-    notes:'Boulangerie-pâtisserie artisanale IDCC 843 (brochure 3117). Contingent 329h (avenant n°16 du 26/07/1982 étendu). Dimanche dérogatoire.'
+    notes:'Boulangerie-pâtisserie artisanale IDCC 843 (brochure 3117). Contingent 220h selon la fiche du ministère du travail ; l’avenant n°16 du 26/07/1982 parle de 329h. Dimanche dérogatoire.'
   },
 
   HCR: {
@@ -530,7 +530,7 @@ const CCN_ALIASES = [
   // ── INDUSTRIES ALIMENTAIRES ──
   {i:2728,b:3044,n:"Sucre sucreries distilleries raffineries",s:"IAA sucre",g:"DC",fj:false},
   {i:112,b:3079,n:"Industrie laitière",s:"IAA laitier",g:"DC",fj:false,x:{contingent:150, src:'art. 10.8 : 150 h (130 h en annualisation)'}},
-  {i:843,b:3117,n:"Boulangerie-pâtisserie artisanale",s:"Artisanat alimentaire",g:"BOULAN329",fj:false},  // CORRIGÉ: IDCC 843 (pas 54), contingent 329h
+  {i:843,b:3117,n:"Boulangerie-pâtisserie artisanale",s:"Artisanat alimentaire",g:"BOULAN329",fj:false,x:{contingent:220, src:'220 h selon la fiche du ministère du travail (un avenant de 1982 parle de 329 h)'}},  // 29/12/2026 : 220 h (ministère), 329 h en note
   
   
   
@@ -786,7 +786,7 @@ const CCN_ALIASES = [
   {i:1671,b:3266,n:"Maisons d'étudiants",s:"Maisons d'étudiants",g:"DC",fj:false},
   {i:1679,b:3267,n:"Inspection d'assurance",s:"Inspection d'assurance",g:"DC",fj:false},
   {i:1686,b:3076,n:"Commerces et services de l'audiovisuel, de l'électronique et de l'équipement ménager",s:"Audiovisuel électroménager",g:"DC",fj:false},
-  {i:1702,b:null,n:"Ouvriers de travaux publics",s:"Travaux publics ouvriers",g:"DC",fj:false},
+  {i:1702,b:null,n:"Ouvriers de travaux publics",s:"Travaux publics ouvriers",g:"DC",fj:false,x:{contingent:220, src:'220 h selon la fiche du ministère du travail (l’accord national du 6/11/1998 parle de 180 h)'}},
   {i:1760,b:3272,n:"Jardineries et graineteries",s:"Jardineries graineteries",g:"DC",fj:false},
   {i:1790,b:3275,n:"Espaces de loisirs, d'attractions et culturels",s:"Loisirs attractions culturels",g:"DC",fj:false,x:{contingent:130, src:'art. 2 : 130 h permanents (90 h saisonniers)'}},
   {i:1794,b:3276,n:"Personnel des institutions de retraite complémentaire",s:"Retraite complémentaire",g:"DC",fj:false},
