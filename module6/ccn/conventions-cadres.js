@@ -1373,11 +1373,11 @@ const CCN_FJ_DATA = [
 ,
   {
     idcc: 3251, nom: 'Bijouterie, joaillerie, orfèvrerie', secteur: 'Bijouterie joaillerie',
-    plafond: 218, plafondCDRef: 218, tauxRachat: 10,
-    entretienFreq: 'annuel', entretienRef: 'Art. L3121-65',
-    clauseDeconn: false, suiviCharge: 'Art. L3121-65',
-    alertes: ['Droit commun applicable — vérifier si un accord d\'entreprise prévoit des dispositions plus favorables'],
-    notes: 'Régime de droit commun (Art. L3121-64). Plafond légal 218j. Vérifiez si votre entreprise a signé un accord collectif dérogatoire.',
+    plafond: 214, plafondCDRef: 218, tauxRachat: 10,
+    entretienFreq: 'annuel', entretienRef: 'Accord du 3/10/2023 art. 13.4',
+    clauseDeconn: true, suiviCharge: 'Accord du 3/10/2023 art. 13.4 (document de contrôle validé au moins chaque trimestre)',
+    alertes: ['Forfait plafonné à 214 jours, journée de solidarité comprise (art. 13.2)', 'Rachat de jours : +10 % minimum, jamais plus de 228 jours travaillés (art. 13.3)', 'Rémunération : minimum conventionnel du niveau + 15 % (cadres à partir du V-2)'],
+    notes: 'Bijouterie, joaillerie, orfèvrerie, horlogerie (IDCC 3251). Accord du 3 octobre 2023 sur le temps de travail : forfait jours de 214 jours pour les cadres à partir du niveau V-2. L\'avenant n° 2 du 23 juillet 2026 (pas encore étendu) l\'ouvre aux cadres débutants V-1 : +5 %, +8 % puis +12 % sur leur minimum les 2e, 3e et 4e années.',
   }
 ,
   {
