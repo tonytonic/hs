@@ -108,7 +108,7 @@ const CCN_FJ_DATA = [
     entretienFreq: 'annuel', entretienRef: 'Art. L3121-65',
     clauseDeconn: false, suiviCharge: 'Art. L3121-65',
     alertes: ['Boulangerie artisanale : forfait jours rare — surtout pour les directeurs de réseau ou gérants de chaînes'],
-    notes: 'Boulangerie artisanale. Contingent HS très élevé 329h. Forfait jours peu répandu.',
+    notes: 'Boulangerie artisanale. Contingent HS 220h selon le ministère (329h selon un avenant de 1982). Forfait jours peu répandu.',
   }
 ,
   {
