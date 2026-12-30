@@ -30,7 +30,7 @@
 1672,Sociétés assurances,8,sourcée,7,01/01/2026,ACTIF,oui (1890 €),,
 1527,Immobilier agents gestionnaires syndics,7,vérifiée,8,01/06/2026,ACTIF,,,
 2511,Sport entreprises du secteur sportif,7,vérifiée,8,01/01/2026,ACTIF,oui (1896.57 €),,
-3253,Salariés des cabinets d'avocats,7,sourcée,16,01/01/2025,,oui (1875 €),,
+3253,Salariés des cabinets d'avocats,7,sourcée,16,01/07/2026,,,,
 176,Industrie pharmaceutique,6,vérifiée,4,01/01/2026,ACTIF,,,
 275,Transport aérien personnel au sol accord national,6,vérifiée,8,01/11/2025,ACTIF,,,
 292,Plasturgie,6,vérifiée,15,01/03/2026,ACTIF,oui (1868.0 €),"Accord du 19/02/2026, étendu par arrêté du 23/09/2026 (JO 03/10/2026), en vigueur au 01/03/2026 — vérifié le 06/10/2026",
@@ -104,7 +104,7 @@
 2128,Mutualité,2,vérifiée,8,01/06/2026,ACTIF,,,
 2198,Vente à distance e-commerce,2,vérifiée,4,01/04/2026,,,,
 2543,Cabinets géomètres-experts topographes,2,vérifiée,5,2026,,,,
-3222,Menuiseries charpentes constructions industrialisées,2,vérifiée,11,01/05/2026,,oui (1876 €),,
+3222,Menuiseries charpentes constructions industrialisées,2,sourcée,11,01/09/2026,,,,
 3238,Papiers et cartons industries,2,vérifiée,2,01/06/2026,ACTIF,,juristique.org (page complète),"Papiers-cartons. Table complète: OETAM 15 échelons (1843€ à 3258€) + Cadres 6 niveaux (RAM annuelle 32000€ à 66307€, soit ~2133€ à 4420€/mois à 80%). Avenants n°21/22/23 du 30/01/2026, en attente d'extension au moment de l'article."
 3249,Industries de carrières et matériaux de construction,2,vérifiée,20,01/06/2026,,,,
 7005,Caves coopératives vinicoles,2,sourcée,9,01/06/2026,,,,
@@ -381,7 +381,7 @@
 3216,Ouvriers négoce matériaux construction,0,vérifiée,6,01/06/2026,,oui (1895 €),,
 3220,Offices publics de l'habitat,0,vérifiée,3,01/01/2026,ACTIF,,DARES + analyse terminologique,"TRANCHÉ: IDCC 3220 réel = personnel des OFFICES PUBLICS DE L'HABITAT (organismes publics gestionnaires de HLM). Le contenu actuel utilise le terme 'Employé(e) de maison' — un statut juridique précis en France réservé à l'emploi domestique PRIVÉ chez un particulier (relève normalement d'une CCN distincte, 'Salariés du particulier employeur'). Un office public de l'habitat emploierait plutôt des 'gardien(ne)s d'immeuble' ou 'agents d'entretien d'immeubles', pas des 'employés de maison'. Terminologie incompatible avec le champ réel — signalé comme mismatch, pas juste ambigu."
 3221,"Agences de presse (employés, techniciens, cadres)",,sourcée,9,01/07/2026,,oui (1873.86 €),,
-3223,Personnels navigants officiers maritimes,,sourcée,5,01/01/2025,,,,
+3223,Personnels navigants officiers maritimes,,sourcée,5,01/01/2026,,,,
 3225,Éditeurs de la presse magazine (fusionnée dans l'IDCC 3230),,sourcée,5,01/01/2024,,,,
 3227,Industries de fabrication de la chaux,0,vérifiée,3,01/01/2026,HISTORIQUE_PERIME,,"DARES: périmé, remplacé par 3249",Ancien nom officiel: Convention collective nationale des industries de la fabrication de la chaux. Ce numéro est remplacé par le 3249 selon DARES (déjà dans le fichier ccn_a_renumeroter.csv). Bloqué tant que le renumérotage n'est pas fait — pas la peine de chercher une grille pour l'instant.
 3228,Personnel navigant maritime (Officier/Appui),,sourcée,8,01/01/2022,,,,
@@ -390,7 +390,7 @@
 3236,Industrie et des services nautiques,0,sourcée,18,01/06/2026,ACTIF,oui (1880.92 €),DARES,Industrie et services nautiques (bateaux) vs 'menuisier/facteur d'orgue' actuel. Aucun rapport.
 3241,Télédiffusion (CDDU),,estimation à confirmer,12,01/06/2026,,,,
 3243,Quincaillerie fournitures industrielles (grandes chaînes),0,vérifiée,3,01/06/2026,,,,
-3244,Professions réglementées auprès des juridictions,0,vérifiée,5,01/06/2026,,,,
+3244,Professions réglementées auprès des juridictions,0,sourcée,20,01/07/2026,,,,
 3252,Entreprises au service de la création et de l'événement,,vérifiée,9,01/06/2026,,oui (1874 €),,
 3257,Mutuelles organismes mutualistes (identité non confirmée),0,hors référentiel — pas de grille,0,,INTROUVABLE_DARES,,,
 3326,Bâtiment agents de maîtrise et techniciens (identité non confirmée),0,hors référentiel — pas de grille,0,,INTROUVABLE_DARES,,DARES: numéro introuvable,Ce numéro IDCC n'existe nulle part dans l'historique DARES depuis 1936. Probablement fabriqué. Bloqué tant que le bon numéro n'est pas identifié — pas la peine de chercher une grille pour l'instant.
