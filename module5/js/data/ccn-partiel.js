@@ -78,7 +78,7 @@ const CCN_PARTIEL_ALIASES = [
   {i:1580,n:"Chaussure industrie",s:"Industrie chaussure",g:"DC",cap:0.1,fj:false},
   {i:2528,n:"Maroquinerie gainerie bracelets cuir",s:"Industrie maroquinerie",g:"DC",cap:0.1,fj:false},
   {i:5001,n:"Industries électriques et gazières IEG",s:"Energie EDF GDF",g:"DC",cap:0.1,fj:false},
-  {i:1413,n:"Salariés permanents des entreprises de travail temporaire",s:"Travail temporaire",g:"DC",cap:0.1,fj:false},
+  {i:1413,n:"Salariés permanents des entreprises de travail temporaire",s:"Travail temporaire",g:"DC",cap:0.33,fj:false,x:{rate1:0.10,rate2:0.25,src:'accord du 9 janvier 2026, art. 26.1 : un tiers du contrat, au 1er janvier 2027'}},
   {i:637,n:"Récupération industrie et commerces",s:"Recyclage récupération",g:"DC",cap:0.33,fj:false,x:{rate1:0.25,rate2:0.25,src:'audit fonds droit 03/10/2026'}},
   {i:2216,n:"Grande distribution alimentaire supermarchés hypermarchés",s:"Grande distribution alim.",g:"IAA180",cap:0.33,fj:false},
   {i:573,n:"Commerce de gros alimentaire",s:"Commerce de gros alim.",g:"IAA180",cap:0.33,fj:true},
