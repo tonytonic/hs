@@ -566,7 +566,7 @@ const CCN_ALIASES = [
 
   // ── ÉNERGIE / ENVIRONNEMENT ──
   {i:5001,b:null,n:"Industries électriques et gazières IEG",s:"Energie EDF GDF",g:"DC",fj:false},
-  {i:1413,b:3212,n:"Salariés permanents des entreprises de travail temporaire",s:"Travail temporaire",g:"DC",fj:false},
+  {i:1413,b:3212,n:"Salariés permanents des entreprises de travail temporaire",s:"Travail temporaire",g:"DC",fj:false,x:{contingent:220, src:'nouvelle convention au 1er janvier 2027 (accord du 9 janvier 2026, étendu) : elle ne fixe pas de contingent dans sa partie temps de travail, donc 220 h (la loi) ; dimanche +100 % et repos équivalent ; heures de nuit au moins +10 %'}},
   {i:637,b:3139,n:"Récupération industrie et commerces",s:"Recyclage récupération",g:"DC",fj:false},
 
   // ── COMMERCE / DISTRIBUTION ──
