@@ -294,10 +294,10 @@ const CCN_FJ_DATA = [
   {
     idcc: 1413, nom: 'Salariés permanents des entreprises de travail temporaire', secteur: 'Travail temporaire',
     plafond: 218, plafondCDRef: 218, tauxRachat: 10,
-    entretienFreq: 'annuel', entretienRef: 'Art. L3121-65',
-    clauseDeconn: false, suiviCharge: 'Art. L3121-65',
-    alertes: ['Droit commun applicable — vérifier si un accord d\'entreprise prévoit des dispositions plus favorables'],
-    notes: 'Régime de droit commun (Art. L3121-64). Plafond légal 218j. Vérifiez si votre entreprise a signé un accord collectif dérogatoire.',
+    entretienFreq: 'annuel', entretienRef: 'Accord du 9 janvier 2026, art. 18.4',
+    clauseDeconn: false, suiviCharge: 'Accord du 9 janvier 2026, art. 18.4',
+    alertes: ['À partir du 1er janvier 2027 : forfait jours réservé aux cadres (niveaux G et plus) et aux salariés de niveau F vraiment autonomes', 'Rachat de jours de repos : 235 jours travaillés au maximum, au moins +10 %', 'Entretien sur la charge de travail au moins une fois par an, si possible une fois par semestre'],
+    notes: 'Nouvelle convention au 1er janvier 2027 : accord du 9 janvier 2026 (statut rénové), étendu par arrêté du 21 décembre 2026 (JO du 27 décembre 2026). Forfait de 218 jours, journée de solidarité comprise. Il remplace l\'accord de 1986.',
   }
 ,
   {
