@@ -74,7 +74,8 @@
   /* Le monstre de la semaine : un par limite dépassée. Plusieurs limites la même semaine : le Dragon des urgences. */
   var MONSTRE={semaine:'golem',jour:'reveil',moyenne:'hydre',repos:'ombre',contingent:'gardien',plusieurs:'dragon'},NOM_M={golem:'le Golem des dossiers',reveil:'le Réveil-démon',araignee:'l’Araignée des messages',hydre:'l’Hydre des plannings',ombre:'l’Ombre de fatigue',gardien:'le Gardien du compteur',dragon:'le Dragon des urgences'};
   /* les histoires en chapitres, dans l'ordre où elles arrivent (nombre de chapitres) : monstres, puis entre deux un tournoi, une quête, une alliance… */
-  var ARCS={golem:5,tournoi:8,araignee:5,ombre:5,reveil:5,lanternes:8,hydre:5,gardien:5,salle:5,dragon:5,ligue:8,golem2:3,araignee2:3,equipes:6,ombre2:3,reveil2:3,hydre2:3,gardien2:3,dragon2:3},FETE={an:'nouvel-an',noel:'noel',halloween:'halloween',muguet:'premier-mai'},DEPART='2026-12-21';
+  var ARCS={golem:5,tournoi:8,araignee:5,ombre:5,reveil:5,lanternes:8,hydre:5,gardien:5,salle:5,dragon:5,ligue:8,golem2:3,araignee2:3,equipes:6,ombre2:3,reveil2:3,hydre2:3,gardien2:3,dragon2:3},FETE={an:'nouvel-an',noel:'noel',halloween:'halloween',muguet:'premier-mai'},
+      PREMIERE='2026-12-25'; /* premier épisode : la dernière semaine terminée au lancement (1er janvier 2027), quel que soit son jour de début. Rien d'avant n'est montré. */
   /* L'ordre n'est pas fixe : il se construit semaine après semaine, avec la vraie vie de la personne.
      - limite dépassée : la saga du monstre de cette limite commence, ou reprend là où elle en était (une semaine sur trois reste calme) ;
      - congés : un épisode de vacances ; grande fête : son épisode, un nouveau chaque année ;
@@ -95,7 +96,7 @@
     function saga(x){return reste(x)?x:!reste('ligue')&&reste(x+'2')?x+'2':null;}
     function pige(L){for(var i=0;i<L.length;i++){var r=POOL[L[i]].filter(function(x){return !vu[x];});if(r.length)return r[0];}return null;}
     W.forEach(function(e,ie){
-      if(!raz&&e.cle>=DEPART){raz=true;neuf();sans=0;tour=0;}
+      if(!raz&&e.fin>=PREMIERE){raz=true;neuf();sans=0;tour=0;}
       var id=figes[e.cle],f=FETE[e.v.fete],m=null;
       if(!id||!T_EP[id]){id=null;
         /* semaines variées (avec et sans heures sup sur les 8 dernières) : calme quand il n'y en a pas, combat quand il y en a,
@@ -121,7 +122,7 @@
   function paques(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return y+'-'+p2(Math.floor(n/31))+'-'+p2(n%31+1);}
   function feteDe(jours){var f=null;jours.forEach(function(j){f=f||DATES[j.d.slice(5)]||(paques(+j.d.slice(0,4))===j.d?'paques':null);});return f;}
 
-  function construire(auj){
+  function construire(auj,historique){
     auj=auj||iso(new Date());
     var R=regles(),D=jours(),J=D.J,vac=D.vac,fer=D.fer,ds=(R.debutSemaine||1),ds0=ds%7;
     var dates=Object.keys(J).filter(function(d){return J[d].x||J[d].rec||J[d].abs;}).concat(Object.keys(vac)).sort();
@@ -195,7 +196,7 @@
       var bas=Math.max(6,energie-Math.round(e.hs*3+L.length*14)),rep=Math.max(0,e.offs)*9+(e.hs===0?14:0)+e.conges*7;
       energie=Math.min(100,bas+rep);e.energieBasse=bas;e.energie=energie;
       e.victoire=!(e.type==='boss'&&e.offs===0);
-      e.decor=decor(plus(e.cle,3));var si=semaineISO(plus(e.cle,3));e.numero=si.n;e.saison=si.an;
+      e.decor=decor(plus(e.cle,3));var si=semaineISO(plus(e.cle,3));e.numero=si.n;e.saison=Math.max(2027,si.an);
       var n=Math.round(dat(e.cle).getTime()/6048e5),v=e.v={n:n,rencontre:n%13,repos:0,allure:0,ciel:CIELS[e.decor][n%5],niveau:n%5,fete:feteDe(e.jours),espece:0,fin:0};
       v.coup=n;v.fin=n%7;
       e.recit=0;
@@ -208,13 +209,15 @@
       e.vide=!e.saisies&&!e.conges;
     });
     W.forEach(function(e,i){if(!e.vide)return;var a=0;for(var k=Math.max(0,i-3);k<i;k++)if(!W[k].vide)a=1;e.muet=!a;});
-    W=W.filter(function(e){return !e.enCours&&!e.muet;});choisir(W);return W;
+    W=W.filter(function(e){return !e.enCours&&!e.muet;});choisir(W);
+    /* 01/01/2027 : les semaines d'avant le lancement comptent pour l'XP et le niveau, mais ne sont pas des épisodes (sauf exemple, démo et Sandbox) */
+    return historique||FAUX||root.SAGA_TEST?W:W.filter(function(e){return e.fin>=PREMIERE;});
   }
 
   /* les semaines d'exemple gardent la convention de la personne */
   function faux(o,f){['CCN_IDCC','CCN_CUSTOM'].forEach(function(k){var v=get(k);if(v!=null&&!(k in o))o[k]=v;});FAUX=o;try{return f();}finally{FAUX=null;}}
   /* XP réel de la personne : la forme de Kitsune ne dépasse jamais ce qu'elle a débloqué */
-  function xpActuel(){try{var E=construire();if(E.length)return E[E.length-1].xpApres;}catch(e){}return num(get('rpg_xp'));}
+  function xpActuel(){try{var E=construire(null,true);if(E.length)return E[E.length-1].xpApres;}catch(e){}return num(get('rpg_xp'));}
   function exemple(){
     var reel=String(xpActuel());
     var a=iso(new Date()),d=dat(a);d.setDate(d.getDate()-(d.getDay()+6)%7-7);var o={},k=iso(d);
